@@ -1,0 +1,83 @@
+/* ---------------------------------------------------------------------
+   Tokens - the whole design system fits on one screen on purpose.
+   Two families, five type sizes, one accent.
+   --------------------------------------------------------------------- */
+
+:root {
+  /* --- colour ------------------------------------------------------- */
+  --ink: #08080a;          /* ground */
+  --paper: #efece4;        /* warm paper, the only text colour */
+  --paper-dim: #8b8880;    /* secondary labels */
+  --paper-faint: #3a3a3d;  /* hairlines */
+  --accent: #c2410c;       /* one signal colour, used sparingly */
+  --ink-dim: #5b5b61;      /* secondary text when the palette inverts */
+  --ink-faint: #d7d3ca;    /* hairlines when the palette inverts */
+
+  /* --- families ----------------------------------------------------- */
+  --sans: 'Neue Haas Grotesk Display', 'Helvetica Neue', Helvetica, Arial,
+    'Segoe UI', sans-serif;
+  --serif: 'Times New Roman', Times, Georgia, serif;
+
+  /* --- five type sizes, fluid --------------------------------------- */
+  --t-micro: clamp(9px, 0.68vw, 12px);     /* uppercase UI + meta        */
+  --t-caption: clamp(11px, 0.86vw, 15px);  /* descriptions               */
+  --t-title: clamp(19px, 1.65vw, 30px);    /* project titles on the rail */
+  --t-index: clamp(26px, 2.5vw, 46px);     /* names in the full index    */
+  --t-display: clamp(34px, 4.6vw, 84px);   /* the one display line       */
+
+  /* --- rhythm ------------------------------------------------------- */
+  --margin-x: clamp(20px, 4.2vw, 76px);
+  --margin-y: clamp(16px, 2.6vw, 40px);
+  --rail-h: 52svh;          /* the module every printed size derives from */
+  --panel-ar: 1.6;          /* and the one shape every piece is printed in */
+  /* How far a piece may sit off the centre line. Zero: the arc reads as one
+     turning surface, and a surface has a level. Staggering the pieces up and
+     down it was phase 1 art direction for a flat row, where the drift is the
+     only thing stopping the row being a strip - but on the arc the turn is
+     already doing that job, and the stagger only reads as the panels being
+     out of true with each other. Kept as a token rather than deleted, so it
+     is one number to put back. */
+  --rail-drift: 0svh;
+  /* How much of the printed air survives the arc.
+
+     Air behaves differently from everything else in the composition. A gap
+     is the DIFFERENCE between two large numbers - where the next piece
+     starts, and where this one ends - and the arc scales those two numbers
+     by different amounts: it spreads panel centres apart while leaving each
+     panel its own size. Small differences between large numbers are exactly
+     what that treatment magnifies, so a twenty-pixel gap arrives on screen
+     as eighty.
+
+     Every ratio phase 1 art-directed survives this; only the scale changes,
+     which is why it is one number rather than eight edits to the data. */
+  --lead-scale: 0.16;
+  --hair: 1px;
+  /* The corner every piece is printed with. CSS owns it and the shader
+     reads it back off the element, so this is the only place it is set. */
+  --panel-radius: clamp(6px, 0.75vw, 14px);
+
+  /* --- motion (declared now, spent in later phases) ------------------ */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 220ms;
+  --dur: 620ms;
+  --dur-slow: 1000ms;
+
+  /* --- micro label ---------------------------------------------------*/
+  --track-wide: 0.09em;
+  --track-tight: -0.035em;
+}
+
+@media (max-width: 900px) {
+  :root {
+    --rail-h: 34svh;
+    --rail-drift: 0svh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 1ms;
+    --dur: 1ms;
+    --dur-slow: 1ms;
+  }
+}

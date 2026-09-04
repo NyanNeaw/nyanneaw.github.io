@@ -1,0 +1,709 @@
+/* ---------------------------------------------------------------------
+   Stage - one set of <article> nodes, two compositions.
+
+   FEATURED  a horizontal rail. Every piece is printed at its own size and
+             sits at its own height off the centre line, so the eye travels
+             along a drifting horizon rather than a row of cards.
+
+   FULL      the same nodes with the media withdrawn, reflowing into a
+             centred, ragged index set in the display serif.
+
+   Nothing is destroyed between the two - which is what will let the
+   Featured/Full change become a single layout transition in phase 5.
+   --------------------------------------------------------------------- */
+
+.stage {
+  position: relative;
+  height: 100svh;
+  width: 100%;
+  /* the ground is far wider than the window so it still reaches the corners
+     once it is laid down in perspective; this is what stops that width
+     showing up as page overflow. The pieces are clipped by the rail, not by
+     this, so the arc loses nothing. */
+  overflow: hidden;
+}
+
+.rail {
+  position: relative;
+  height: 100svh;
+  width: 100%;
+}
+
+/* A rail you drag is a rail the browser would rather treat as content to
+   be selected or dragged away. Both gestures fight the one that matters. */
+.stage--featured .rail {
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: grab;
+}
+
+.stage--featured .rail:active {
+  cursor: grabbing;
+}
+
+.stage--featured .rail a,
+.stage--featured .rail img {
+  -webkit-user-drag: none;
+}
+
+.rail__inner {
+  height: 100%;
+}
+
+/* --- a project -------------------------------------------------------- */
+
+.project {
+  position: relative;
+  margin: 0;
+}
+
+.project__link {
+  display: block;
+  height: 100%;
+  color: inherit;
+}
+
+.project__frame {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  background: #101013;
+
+  /* The scene reads this back off the element with getComputedStyle rather
+     than being told it, so the stylesheet stays the one place a corner is
+     decided - and the shader rounds to whatever is set here. */
+  border-radius: var(--panel-radius);
+}
+
+.project__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* phase 2: the artwork drifts inside the frame. It is printed slightly
+     larger than the frame so the drift can never expose an edge. */
+  transform: translate3d(
+      calc(var(--mx, 0%) + var(--hmx, 0%)),
+      calc(var(--my, 0%) + var(--hmy, 0%)),
+      0
+    )
+    scale(var(--media-zoom, 1));
+  will-change: transform;
+}
+
+/* phase 2: aerial perspective. Pieces away from the middle of the view sit
+   back into the ground rather than dimming to grey. */
+.project__frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  opacity: var(--dim, 0);
+  pointer-events: none;
+}
+
+.project__caption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.9em 1.4em;
+  flex-wrap: wrap;
+}
+
+.project__head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.7em;
+  min-width: 0;
+}
+
+.project__ord {
+  flex: 0 0 auto;
+  color: var(--paper-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.project__title {
+  font-family: var(--serif);
+  font-size: var(--t-title);
+  font-weight: 400;
+  letter-spacing: var(--track-tight);
+  line-height: 1;
+}
+
+.project__meta {
+  flex: 0 0 auto;
+  color: var(--paper-dim);
+  white-space: nowrap;
+}
+
+.project--accent .project__ord {
+  color: var(--accent);
+}
+
+/* =====================================================================
+   FEATURED
+   ===================================================================== */
+
+/* --- the ground --------------------------------------------------------
+   A plane laid down under the arc. Its own perspective() rather than the
+   rail's, so the two never fight over a vanishing point: the floor only has
+   to read as ground, and borrowing the rail's projection made it swing
+   whenever a piece moved. The horizon is the element's top edge, which is
+   why it rotates about 50% 0 - the top stays put and the body swings down
+   toward the reader.
+   ----------------------------------------------------------------------- */
+
+.floor {
+  position: absolute;
+  left: 50%;
+  top: 68%;
+  z-index: 0;
+
+  width: 260vw;
+  height: 130vh;
+
+  transform-origin: 50% 0;
+  transform: translateX(-50%) perspective(720px) rotateX(74deg);
+
+  /* Finer and dimmer than it started. At 116px the cells foreshortened
+     into about six lines across the whole window, which reads as stray
+     diagonals rather than ground. */
+  background-image:
+    repeating-linear-gradient(
+      to right,
+      rgba(239, 236, 228, 0.24) 0 1px,
+      transparent 1px 58px
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      rgba(239, 236, 228, 0.24) 0 1px,
+      transparent 1px 58px
+    );
+  /* only the lines running across the travel move; the ones running with it
+     have nothing to show */
+  background-position: var(--floor-x, 0px) 0px, 0px 0px;
+
+  /* a longer fade at the horizon, so the ground has no visible top edge */
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    rgba(0, 0, 0, 0.18) 12%,
+    rgba(0, 0, 0, 0.7) 34%,
+    #000 58%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    rgba(0, 0, 0, 0.18) 12%,
+    rgba(0, 0, 0, 0.7) 34%,
+    #000 58%,
+    transparent 100%
+  );
+
+  pointer-events: none;
+}
+
+/* the index is a page of type, not a place */
+.stage--full .floor {
+  display: none;
+}
+
+/* the rail sits in front of the ground */
+.stage .rail {
+  z-index: 1;
+}
+
+/* --- PHASE 4: the DOM lays out, the canvas paints ----------------------
+   Once WebGL is running the artwork is drawn by the scene, not by the
+   image. The element stays exactly where it was - `visibility: hidden`
+   keeps its rect, which is the only thing the plane needs from it - so
+   CSS still owns every size, position and corner in the composition.
+   ----------------------------------------------------------------------- */
+
+.gl {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.is-gl .project__frame {
+  visibility: hidden;
+}
+
+/* The ground stops being a CSS plane and becomes a plane in the scene, so
+   it bends with everything else. All CSS keeps is the rect: where the
+   ground starts, how far it reaches, and nothing about how it looks. */
+.is-gl .floor {
+  /* the reference sets its horizon low, well under the work */
+  top: 71%;
+  /* Wider than the window on purpose: the rail squeezes inward, so a rect
+     that exactly fits the viewport renders with empty margins either side
+     once it has been warped. The ground has to start outside the frame to
+     still reach the corners after the lens has pulled it in. */
+  /* exactly the window below the horizon - the ground is not squeezed, so
+     it needs no margin to survive being squeezed */
+  left: 0;
+  width: 100%;
+  height: 29%;
+  transform: none;
+  background: none;
+  -webkit-mask-image: none;
+  mask-image: none;
+  visibility: hidden;
+}
+
+/* captions stay real text, above the canvas */
+.is-gl .stage .rail {
+  z-index: 6;
+}
+
+
+.stage--featured .rail {
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+
+  /* The reader stands at the axis of the arc, so the vanishing point is the
+     middle of the window - which is what .rail's box is. It does not move
+     when the content scrolls past it. */
+  perspective: 1250px;
+  perspective-origin: 50% 46%;
+}
+
+.stage--featured .rail::-webkit-scrollbar {
+  display: none;
+}
+
+.stage--featured .rail__inner {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  /* without this the inner flattens its children and the arc collapses */
+  transform-style: preserve-3d;
+  padding-inline: max(var(--margin-x), 9vw) max(var(--margin-x), 22vw);
+}
+
+.stage--featured .project {
+  /* EVERY PIECE IS PRINTED AT THE SAME SIZE.
+
+     The arc is a row of screens, and screens are all the same screen. On a
+     flat page a larger piece reads as more important, which is what `--sc`
+     was art-directing for; on a turning arc it reads as NEARER instead,
+     because size is what perspective is already using to say distance. Two
+     things saying different things with one signal - so the arc keeps size
+     for distance and the composition says the rest with position, order
+     and drift.
+
+     `--sc` and `--ar` still set the shape of a piece in the index preview
+     and in the detail view's plates, where nothing is turning and size
+     means what it says.
+
+     The artworks are not this shape, and the shader crops them to it -
+     cover, never squeeze. A portfolio may crop its own work; it may not
+     distort it. */
+  --frame-h: var(--rail-h);
+  --frame-w: calc(var(--rail-h) * var(--panel-ar));
+
+  flex: 0 0 auto;
+  width: var(--frame-w);
+  height: var(--frame-h);
+  margin-left: calc(var(--rail-h) * var(--lead) * var(--lead-scale) + 0.2vw);
+
+  /* Three phases share this one transform and none of them may overwrite
+     another, so each owns its own custom properties and CSS adds them up:
+     phase 1 the resting height off the centre line (--dy), phase 2 the
+     scroll-linked field (--px --py --s), phase 3 the cursor lean
+     (--hx --hy --hs). */
+  /* Order matters. The Z travel is part of the translate so it happens in
+     the arc's space; the turn comes after it, so a piece rotates about its
+     own middle once it is in position, not about the axis of the cylinder. */
+  transform: translate3d(
+      calc(var(--px, 0px) + var(--hx, 0px)),
+      calc(var(--rail-drift) * var(--dy) + var(--py, 0px) + var(--hy, 0px)),
+      var(--tz, 0px)
+    )
+    rotateY(var(--ry, 0deg))
+    scale(calc(var(--s, 1) * var(--hs, 1)));
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+/* the opening plate is the farthest thing in the field */
+.stage--featured .plate {
+  transform: translate3d(var(--px, 0px), 0, 0);
+  will-change: transform;
+}
+
+/* No exception for the first piece any more. It mattered when the rail
+   opened on a plate and had a beginning; now every copy of the set has to
+   measure exactly the same, or the loop's seam lands a few pixels out and
+   the whole rail visibly hitches once per cycle. */
+
+.stage--featured .project__frame {
+  width: 100%;
+  height: 100%;
+}
+
+/* NO NAMEPLATE.
+
+   The label used to sit in the panel's lower-left corner, following the
+   plane the shader had put there. It is gone from the composition: eight
+   pieces at one size on one line is a room of screens, and a caption
+   floating on each of them turns the room into a contact sheet. The name
+   belongs to the index, which is a whole composition built to carry it,
+   and to the detail view.
+
+   It stays in the DOM. It is what `aria-labelledby` on the link points at,
+   so removing it would leave every piece in the gallery announcing itself
+   as a bare URL - the record has to be reachable even when the composition
+   has decided not to print it. */
+.stage--featured .project__caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.stage--featured .project__ord,
+.stage--featured .project__meta {
+  display: none;
+}
+
+.stage--featured .project__title {
+  font-family: var(--sans);
+  font-size: var(--t-caption);
+  font-weight: 500;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+/* --- the opening plate ------------------------------------------------ */
+
+.plate {
+  flex: 0 0 auto;
+  width: clamp(260px, 26vw, 460px);
+  margin-right: 7vw;
+  align-self: center;
+}
+
+.plate__title {
+  font-family: var(--serif);
+  font-size: var(--t-display);
+  font-weight: 400;
+  letter-spacing: -0.045em;
+  line-height: 0.92;
+}
+
+.plate__statement {
+  margin-top: 1.6em;
+  max-width: 34ch;
+  color: var(--paper-dim);
+  font-size: var(--t-caption);
+  line-height: 1.5;
+}
+
+.plate__rule {
+  margin: 1.9em 0 0.9em;
+  width: 3.4em;
+}
+
+.stage--full .plate {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .plate {
+    width: 100%;
+    margin: 0 0 2vh;
+  }
+}
+
+/* =====================================================================
+   FULL - the index
+   ===================================================================== */
+
+.stage--full .rail {
+  display: grid;
+  place-content: center;
+  overflow: hidden;
+  padding-inline: max(var(--margin-x), 8vw);
+}
+
+.stage--full .rail__inner {
+  display: block;
+  height: auto;
+  /* the measure is set in display type, so the strut has to be too -
+     otherwise the line boxes collapse to the 11px body size */
+  font-size: var(--t-index);
+  line-height: 1.2;
+  max-width: min(58vw, 760px);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.stage--full .project {
+  display: inline;
+  margin: 0 0.28em;
+  /* an index breaks between names, never inside one */
+  white-space: nowrap;
+}
+
+.stage--full .project__link {
+  display: inline;
+}
+
+.stage--full .project__frame {
+  display: none;
+}
+
+.stage--full .project__caption {
+  display: inline;
+}
+
+.stage--full .project__head {
+  display: inline;
+}
+
+.stage--full .project__ord {
+  display: none;
+}
+
+.stage--full .project__title {
+  font-size: inherit;
+  line-height: inherit;
+  transition: color var(--dur-fast) var(--ease);
+}
+
+/* One character, one box the lens can move. `inline-block` is not a style
+   choice: a transform does nothing at all on a non-replaced inline box, so
+   without it the fisheye writes a hundred transforms a frame and none of
+   them paint. It is scoped to Full because that is the only composition
+   that bends type - anywhere else the letters stay one run, kerned. */
+.stage--full .ch {
+  display: inline-block;
+  will-change: transform;
+}
+
+.stage--full .project__link:hover .project__title,
+.stage--full .project__link:focus-visible .project__title {
+  color: var(--accent);
+}
+
+.stage--full .project__meta {
+  display: inline;
+  margin-left: 0.35em;
+  vertical-align: super;
+  font-size: var(--t-micro);
+  color: var(--paper-dim);
+}
+
+.project__meta-sep::before {
+  content: ' \2014\00a0';
+}
+
+/* in the desktop index the year alone is annotation enough - the category
+   belongs to the piece, and the piece is in Featured */
+.stage--full .project__meta-category,
+.stage--full .project__meta-sep {
+  display: none;
+}
+
+
+/* --- the index reads as a contents page, not a list ------------------- */
+
+/* the separator only exists in Full; Featured is a flex row of frames */
+.sep {
+  display: none;
+}
+
+/* The rail is three copies of the eight pieces so it can loop. An index
+   listing all eight three times is not an index, so Full keeps only the
+   middle copy - the same one every other part of the site speaks to. */
+.stage--full .project:not([data-copy='1']),
+.stage--full .sep:not([data-copy='1']) {
+  display: none;
+}
+
+.stage--full .sep {
+  display: inline;
+  color: var(--paper-faint);
+  transition: opacity var(--dur-fast) var(--ease);
+}
+
+/* An index of names all set in one face is a list. Each project carries
+   its own face in the data, so the block gets the mixed texture of a
+   contents page - still only the two families the site already has. */
+.stage--full .project[data-face='sans'] .project__title {
+  font-family: var(--sans);
+  font-weight: 500;
+  letter-spacing: -0.022em;
+}
+
+.stage--full .project[data-face='serif'] .project__title {
+  font-family: var(--serif);
+  font-style: italic;
+  letter-spacing: -0.028em;
+}
+
+/* Browsing the index dims everything the cursor is not on, so the block
+   resolves to one name at a time. It is applied to a class rather than
+   with :has() so it can be switched off wholesale on touch. */
+.stage--full .is-browsing .project,
+.stage--full .is-browsing .sep {
+  opacity: 0.24;
+  transition: opacity var(--dur-fast) var(--ease);
+}
+
+.stage--full .is-browsing .project:hover {
+  opacity: 1;
+}
+
+/* =====================================================================
+   MOBILE - deliberately a different composition, not a shrunk rail
+   ===================================================================== */
+
+@media (max-width: 900px) {
+  /* no arc, no ground: a phone gets the column, and neither the 3D nor the
+     large blurred plane is worth what they cost there */
+  .floor {
+    display: none;
+  }
+
+  .stage--featured .rail {
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    perspective: none;
+  }
+
+  .stage--featured .rail__inner {
+    transform-style: flat;
+  }
+
+  .stage--featured .rail__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    height: auto;
+    padding: 24svh var(--margin-x) 30svh;
+    gap: clamp(52px, 15vw, 104px);
+  }
+
+  .stage--featured .project {
+    width: 100%;
+    height: auto;
+    margin-left: 0;
+    transform: none;
+  }
+
+  .stage--featured .project__frame {
+    width: 100%;
+    height: auto;
+    aspect-ratio: var(--ar);
+  }
+
+  /* THE COLUMN KEEPS ITS CAPTIONS.
+
+     The nameplate was removed from the arc because a label floating on a
+     panel turns a room of screens into a contact sheet. None of that is
+     true here: there is no arc, no turn and nothing to float on - the
+     column is a stack of cards, and the name sits under its card the way a
+     caption sits under a plate. Taken away, mobile Featured is eight
+     unlabelled images. */
+  .stage--featured .project__caption {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0.9em 0 0;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+  }
+
+  /* alternating measure + alignment keeps the column art-directed */
+  .stage--featured .project:nth-child(odd) {
+    align-self: flex-start;
+    width: 80%;
+  }
+
+  .stage--featured .project:nth-child(even) {
+    align-self: flex-end;
+    width: 90%;
+  }
+
+  /* .project doubled so this outweighs the :nth-child rules above */
+  .stage--featured .project.project--accent {
+    align-self: stretch;
+    width: 100%;
+  }
+
+  /* one name per line already reads as an index, so the middot and the
+     dimming both go */
+  .stage--full .sep {
+    display: none;
+  }
+
+  .stage--full .is-browsing .project,
+  .stage--full .is-browsing .sep {
+    opacity: 1;
+  }
+
+  /* the index becomes a full-measure list rather than a centred rag -
+     a 375px column has no room for a ragged block */
+  .stage--full .rail {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow-y: auto;
+    padding-block: 18svh;
+  }
+
+  .stage--full .rail__inner {
+    width: 100%;
+    max-width: none;
+    text-align: left;
+    line-height: 1.24;
+  }
+
+  .stage--full .project {
+    display: block;
+    margin: 0;
+  }
+
+  .stage--full .project__link {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1em;
+    padding: 0.42em 0;
+    border-bottom: var(--hair) solid var(--paper-faint);
+  }
+
+  .stage--full .project__caption {
+    display: contents;
+  }
+
+  /* a list has room for the full record, so give it back */
+  .stage--full .project__ord {
+    display: inline;
+  }
+
+  .stage--full .project__meta-category,
+  .stage--full .project__meta-sep {
+    display: inline;
+  }
+
+  .stage--full .project__meta {
+    vertical-align: baseline;
+  }
+}

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Project - Random project I have been working on</title>
+    <meta
+      name="description"
+      content="Five projects — an instrument, a voice relay, a bin that sorts its own waste, a visual novel, and a film."
+    />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#08080a" />
+
+    <link rel="preload" as="image" href="/work/angklung-instrument.jpg" />
+    <link rel="stylesheet" href="src/styles/tokens.css" />
+    <link rel="stylesheet" href="src/styles/base.css" />
+    <link rel="stylesheet" href="src/styles/chrome.css" />
+    <link rel="stylesheet" href="src/styles/stage.css" />
+    <link rel="stylesheet" href="src/styles/overlay.css" />
+    <link rel="stylesheet" href="src/styles/portal.css" />
+    <!-- The portfolio's menu stylesheet, loaded unmodified. See pause-bridge.css. -->
+    <link rel="stylesheet" href="../src/styles/pause.css" />
+    <!-- shared with the portfolio, same reason: one control, two entries -->
+    <link rel="stylesheet" href="../src/styles/sound.css" />
+    <link rel="stylesheet" href="src/styles/pause-bridge.css" />
+
+    <script>
+      /* THE OTHER HALF OF THE SEAM.
+
+         The portfolio fires its navigation at the peak of a white flash, so
+         the last frame of that page is bright. This catches it: arriving
+         from somewhere else on this origin, the gallery starts bright and
+         fades down, and the two documents read as one movement instead of
+         as a click, a blank, and a different site.
+
+         Only when arriving from this origin. A bookmark, a search result or
+         a direct link gets the gallery as it always was — flashing a page
+         white for someone who did not come through a door is just a flash.
+
+         Inline and in the head on purpose: this has to be decided before
+         the first paint, which is earlier than any bundle can run. */
+      try {
+        var from = document.referrer;
+        if (from && new URL(from).origin === location.origin &&
+            !new URL(from).pathname.startsWith('/projects')) {
+          document.documentElement.classList.add('is-arriving');
+        }
+      } catch (e) { /* an opaque or malformed referrer simply means no flash */ }
+    </script>
+  </head>
+  <body>
+    <a class="skip label" href="#stage">Skip to the gallery</a>
+
+    <div class="arrival" aria-hidden="true"></div>
+
+    <div id="app"></div>
+
+    <noscript>
+      <div class="fallback">
+        <h1 class="fallback__title">Project</h1>
+        <p class="fallback__note">
+          The gallery is arranged with JavaScript. The complete index follows.
+        </p>
+        <ol class="fallback__list">
+          <li><a href="https://github.com/NyanNeaw/virtual-angklung">Virtual Angklung</a> — Interactive, 2026</li>
+          <li><a href="https://github.com/NyanNeaw/teto-relay">Teto Relay</a> — Audio, 2026</li>
+          <li>Whale Bin — AI, 2026. 2nd runner-up, IPST AI Inventor</li>
+          <li>Ren'Py Game — Game, 2025</li>
+          <li><a href="https://www.youtube.com/watch?v=rezNjsExu-g">Tekit</a> — Animation, 2026</li>
+        </ol>
+        <p class="fallback__note">
+          <a href="mailto:hello@akkarawat.dev">hello@akkarawat.dev</a>
+        </p>
+      </div>
+    </noscript>
+
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>

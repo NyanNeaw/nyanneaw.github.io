@@ -1,0 +1,78 @@
+/* ---------------------------------------------------------------------
+   The pause menu, wired into the gallery's world.
+
+   `pause.css` is the portfolio's file and is loaded here unmodified — one
+   stylesheet, two pages, no chance of the look drifting. But it was written
+   against the portfolio's token names, and this entry has its own set with
+   different ones: `--ink` and `--paper` here, `--fg` and `--line` there.
+   Rather than fork the stylesheet or rename tokens across two projects, the
+   handful it needs are declared onto its own roots.
+
+   Scoped to `.pause` and `.pause__open` deliberately. These names do not
+   leak into the gallery, so nothing else on this page can accidentally start
+   depending on them.
+   --------------------------------------------------------------------- */
+
+.pause,
+.pause__open {
+  --fg: #f2f2f0;
+  --fg-dim: #8c8c87;
+  --line: #2a2a2a;
+  --accent: #8a0303;
+  --accent-lit: #c81e1e;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* --- closed means closed ------------------------------------------------ */
+
+/* The portfolio's copy is a React component that simply is not rendered when
+   the menu is shut, so `pause.css` has never needed a closed state and does
+   not have one. This copy is built once and toggled, and `.pause` sets
+   `display: grid` — which beats the user agent's `[hidden] { display: none }`
+   on specificity, so the whole overlay sat open over the gallery from the
+   first paint. `!important` because the fight is with the rule in the file
+   this one is deliberately not editing. */
+.pause[hidden] {
+  display: none !important;
+}
+
+/* --- and it needs the portfolio's ground under it ------------------------ */
+
+/* The red half is deliberately not opaque — 84% — so that the menu reads
+   like the game's, which lets its own background through. On the portfolio
+   what shows through is a near-black page and the half stays flat. Here what
+   shows through is a lit WebGL gallery, and the entries were sitting on a
+   ground that changed colour under them as the rail moved.
+
+   So the same near-black goes underneath. `background-color` and not
+   `background`, and after the shorthand in `pause.css` rather than instead of
+   it: the shorthand sets the gradient and resets the colour to transparent,
+   and this fills that back in beneath it without touching the gradient. */
+.pause {
+  background-color: #0a0a0a;
+}
+
+/* --- the trigger sits in the chrome, not on the viewport ----------------- */
+
+/* Over on the portfolio this is `position: fixed` in the top-right corner,
+   because there is no other furniture up there. Here the chrome is a fixed
+   grid that already owns all four corners, so the button becomes an ordinary
+   grid child and lets `.chrome__tr` place it. */
+.pause__open {
+  position: static;
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+}
+
+/* --- and the overlay is not part of that grid --------------------------- */
+
+/* `.chrome` carries `mix-blend-mode: difference` so its labels stay legible
+   over paper-toned artwork. The overlay is a full-screen composition with
+   its own colour, and inverting it against whatever is behind would turn the
+   red half green. It is appended outside `.chrome` for that reason; this is
+   here to make the requirement fail loudly rather than quietly if anyone
+   ever moves it back in. */
+.chrome .pause {
+  outline: 4px solid magenta;
+}

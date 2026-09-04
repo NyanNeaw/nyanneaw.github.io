@@ -1,0 +1,981 @@
+/* ---------------------------------------------------------------------
+   The pause menu.
+
+   Persona 3 Reload's menu, read in this site's palette. The game's language
+   is four things and none of them is its colour:
+
+     type far larger than a menu needs, uppercase, heavy, and SLANTED
+     a ragged diagonal edge, because no two entries start at the same x
+     one selected entry thrown out of the stack with a wedge behind it
+     a description strip and corner hints, so the screen tells you the rules
+
+   The game does that in blue and pink. This does it in the ground colour,
+   off-white, and the one red — which lands in exactly the place the game's
+   pink slash does, and is the only thing on screen wearing it.
+   --------------------------------------------------------------------- */
+
+/* --- the hairline that outlived the bar --------------------------------- */
+
+.meter {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  height: var(--hair);
+  pointer-events: none;
+}
+
+.meter__fill {
+  display: block;
+  height: 100%;
+  transform: scaleX(var(--progress, 0));
+  transform-origin: 0 50%;
+  background: var(--fg);
+  opacity: calc(0.16 + var(--speed, 0) * 0.5);
+}
+
+/* --- the way in --------------------------------------------------------- */
+
+/* Small, fixed, and permanent. A menu that can only be summoned by a key
+   nobody was told about is a menu that does not exist — and on a phone,
+   where there is no Tab key at all, this is the only way in. */
+.pause__open {
+  position: fixed;
+  top: var(--margin-y);
+  right: var(--margin-x);
+  z-index: 31;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7em;
+  padding: 0.4em 0;
+  border: 0;
+  background: none;
+  color: var(--fg-dim);
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.pause__open:hover,
+.pause__open:focus-visible { color: var(--fg); }
+
+.pause__open:focus-visible {
+  outline: var(--hair) solid var(--fg);
+  outline-offset: 5px;
+}
+
+.pause__openBars {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.pause__openBars i {
+  width: 15px;
+  height: var(--hair);
+  background: currentColor;
+  transition: transform var(--dur) var(--ease-out);
+}
+
+/* the same slant the menu itself is built on, so the trigger is a preview */
+.pause__open:hover .pause__openBars i:nth-child(1) { transform: translateX(3px); }
+.pause__open:hover .pause__openBars i:nth-child(3) { transform: translateX(-3px); }
+
+/* Now that the red half is translucent, everything on the page shows
+   through it — including this. A trigger visible through the thing it
+   opened is a control offering to do what has already been done. */
+.pause__open[aria-expanded='true'] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pause__key {
+  padding: 0.15em 0.45em;
+  border: var(--hair) solid var(--line);
+  border-radius: 3px;
+  font: inherit;
+  font-size: 0.85em;
+  color: var(--fg-dim);
+}
+
+@media (max-width: 640px) {
+  /* Tab does not exist here, so advertising it would be a lie */
+  .pause__key { display: none; }
+}
+
+/* --- the overlay --------------------------------------------------------- */
+
+/* The one colour on this site that is not in `tokens.css`.
+
+   It is scoped to this screen on purpose. The palette everywhere else is
+   ground, off-white and one red; this is a fourth, and letting it out of
+   the menu would make the red stop meaning what it means.
+
+   It rides on the plate colour and the two move together. On the off-white
+   plate this had to be a deep teal to stay legible at all; the plate is
+   black again, so it goes back up past where it started — 15.5:1, and
+   bright enough to read as light rather than as ink. Put a pale plate back
+   under it and this has to come back down with it. */
+.pause {
+  --volt: #00eaff;
+
+  /* the one colour every unselected entry wears */
+  --ember: #ffa9a4;
+
+  /* The shape behind the plate. It was the site's red, which put red behind
+     red; a whitened blue sits in the same family as the neon on the plate
+     and lets the plate's own edge read against it. */
+  --backing: #8fd3f2;
+
+  /* THE FIGURE'S HAIR IS PAINTED TO MATCH THE RED HALF AND CANNOT FOLLOW IT.
+
+     `figure.webp` has rgb(112, 3, 3) baked into its hair so that on the
+     light panel the hair reads as a hole drilled through to the other side.
+     That number is what the gradient below MEASURES once composited over the
+     page — not what it says. Change the accent, the 84%, or the ground, and
+     the hair stops matching; the file has to be regenerated from the render,
+     and no build step will tell you. */
+
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  /* ONE SIDE WHITE, ONE SIDE RED — the whole screen, not the slab.
+
+     The reference does not put its menu on its ground colour. It splits the
+     frame: a light panel holding the art on one side, the saturated colour
+     holding the destinations on the other. That split is the composition,
+     and doing it in near-black was the reason this kept reading as a dark
+     overlay with a game's typography borrowed onto it.
+
+     The deep accent rather than the lit one: `--accent-lit` is the signal
+     colour and is spoken for by the blade, and a whole screen of it would
+     leave the selected entry with nothing to be brighter than.
+
+     THE RED HALF IS TRANSLUCENT AND THE WHITE HALF IS NOT, which is how
+     the game does it: the environment stays faintly visible through the
+     colour while the light panel holding the art stays solid. The page
+     underneath is near-black, so at 84% the red keeps its saturation and
+     the site reads as shapes moving under it rather than as text competing
+     with the menu.
+
+     Still no blur. A full-viewport backdrop-filter is the most expensive
+     thing a page can composite, and this covers the whole viewport. */
+  background: linear-gradient(
+    97deg,
+    var(--fg) 0 33%,
+    color-mix(in srgb, var(--accent) 84%, transparent) 33%
+  );
+}
+
+.pause__panel {
+  position: relative;
+  overflow: hidden;
+  outline: none;
+}
+
+/* --- the stack ----------------------------------------------------------- */
+
+.pause__list {
+  /* THE TYPE SIZE, AS A TOKEN, BECAUSE EVERY OTHER NUMBER IN THE STACK IS
+     A FRACTION OF IT.
+
+     It used to live on `.pause__item` alone, and every offset around it was
+     written in `em` on `.pause__row` — where `em` means the row's inherited
+     13px, not the item's 81px. So every comment here saying a value "scales
+     with the type" was describing something that scaled with the body copy:
+     `--break: 2.3em` moved the selected row fifteen pixels, not a hundred
+     and eighty, and the ratio between the two drifted 25% across the size
+     sweep besides. The offsets are unitless fractions multiplied by this
+     now, so a number written here means what it looks like it means. */
+  --item: clamp(28px, min(5.8vw, 9vh), 82px);
+
+  /* Horizontal companion to `--lift`, and the same kind of number: the rows
+     are rotated and sheared and the item's padding is not symmetric, so the
+     ink of the column does not sit in the middle of the box that is being
+     centred — 23 to 39px off it once the words went centre-aligned, and 51
+     to 63px the other way before that. Measured, not chosen, and
+     measured on the RESTING column: the selected row is supposed to leave
+     the middle, so a measurement taken with it thrown out and scaled says
+     nothing about where the column is. */
+  --nudge: calc(var(--item) * -0.33);
+
+  /* THE BLADE'S SHAPE, WRITTEN ONCE.
+
+     NOT CALLED `--blade`. That name is taken: `tokens.css` registers it as
+     an `@property` of syntax `<number>` for the intro's Enter button, and a
+     registered property REJECTS a value that does not match its syntax and
+     falls back to its initial one. A `polygon()` assigned to it computes to
+     `0`, `clip-path: var(--blade)` becomes invalid, the clip is dropped
+     entirely and the blade renders as the full rectangle of its box — which
+     is exactly what it did, silently, with no console error.
+
+     Three elements are clipped with it — the accent fringe, the plate, and
+     the second copy of the word that is the plate's inside. They are only
+     the same shape while they are literally the same polygon, so it lives
+     here rather than being typed out three times and drifting.
+
+     Shorter than it was, and the same length: the apex still starts at the
+     left edge at half height and the trailing edge is still the full width,
+     but that edge now spans 22%..78% instead of 3%..97%. So the blade is a
+     little over half the height it was, the word overhangs it top and
+     bottom, and it reads as something laid ACROSS the entry rather than as
+     a box the entry is sitting in. */
+  --slash: polygon(0% 50%, 100% 22%, 100% 78%);
+
+  position: absolute;
+  top: 50%;
+  /* CENTRED ON THE SCREEN, not hung off the right margin. The rows stay
+     right-aligned to each other — that is what keeps the ragged left edge —
+     but the block they are aligned in now sits on the middle of the frame.
+     The selected row still breaks LEFT out of it, so the stack reads as
+     centred and the one entry as having left. */
+  left: 50%;
+  translate: calc(-50% + var(--nudge)) -50%;
+  z-index: 5;
+  list-style: none;
+  /* CENTRED, NOT FLUSH RIGHT.
+
+     Right-aligned, all five words ended on the same vertical — a perfectly
+     straight edge down one side of a stack whose whole point is that it is
+     ragged. The reference has no straight edge anywhere in it. Centring each
+     word on the column gives a ragged edge on BOTH sides, and the `--px`
+     offsets then push that raggedness further rather than being the only
+     thing making it. */
+  text-align: center;
+  /* No global skew any more. The lean is entirely per row and it is large —
+     a shared skew plus small rotations is a tidy list on a tilt, which is
+     the thing this kept looking like. */
+}
+
+/* Rotated hard and pushed around, per the reference's own table. The origin
+   sits near the trailing end so the rows fan from there and their leading
+   ends splay apart — which is what makes the left edge of the stack ragged
+   without any of them being indented. */
+.pause__row {
+  position: relative;
+  /* `--lift` is a measured correction, not a design value. The list is
+     centred on its own box, but the box is not what you see: the rows carry
+     downward `--py` offsets and the fan is not symmetric about level
+     (-16..+16 either side of a -5), so the INK of the stack sits below the
+     middle of the screen unless it is pushed back up. This is that, in
+     item-em so it tracks the type.
+
+     RE-MEASURE IT WHENEVER THE STACK CHANGES SHAPE. Tightening the rows and
+     scaling the selected entry both moved the ink's centre, and this went
+     from 0.21em to 0.31em to follow — the residual is now under 2px from
+     true centre at every size in the sweep, found by hiding the list and
+     diffing the frames rather than by reading any layout box, since every
+     row here is rotated, sheared, and in one case scaled. */
+  --lift: calc(var(--item) * 0.255);
+
+  translate: calc(var(--px, 0) * var(--item)) calc(var(--py, 0) * var(--item) - var(--lift));
+  rotate: var(--pr, 0deg);
+  /* The lean inside the row. Written after `rotate` but applied BEFORE it —
+     see the note on PLACEMENT — so the letters shear along their own
+     baseline and the rotation then turns the finished word. */
+  transform: skewX(var(--pk, 0deg));
+  /* The fan turns about the middle of each word now that the words are
+     centred rather than hung off their trailing ends. At 82% the rotation
+     swung the leading end far and the trailing end barely at all, which was
+     the right choice when one edge was flush and is the wrong one when
+     neither is: both ends should splay. */
+  transform-origin: 50% center;
+  /* Dense, and then denser. Each row is turned as much as sixteen degrees,
+     and a turned row claims more vertical space than the type in it does —
+     the box grows by the sine of the angle across the word's own length,
+     which at 16deg on a nine-letter word is most of a line. So the pull has
+     to be far harder than a straight list would need before the entries
+     read as one mass rather than as five things in a column. */
+  margin-block: calc(var(--item) * -0.46);
+  z-index: var(--pz, 1);
+  transition: translate var(--dur-fast) var(--ease-out);
+}
+
+/* THE SELECTED ROW BREAKS OUT OF THE STACK, TO THE RIGHT.
+
+   The selected entry leaves the column, which is what stops the blade
+   reading as a highlight ON a list and starts it reading as one card pulled
+   OUT of a deck. It is `--px` plus the break, not a fixed number, so the row
+   keeps whatever offset it already had.
+
+   It went LEFT until now, into the light panel and across the name rail. It
+   goes right, into the empty half, and the scale below grows the same way so
+   the two move together instead of against each other. */
+.pause__row:has(.pause__item[data-on]) {
+  z-index: 6;
+  translate: calc(var(--px, 0) * var(--item) + var(--break))
+             calc(var(--py, 0) * var(--item) - var(--lift));
+}
+
+/* How far out of the column the selected row travels, as a fraction of the
+   type — so it holds its proportion at every viewport size.
+
+   Small, because the break is not the only thing moving the entry: the 30%
+   scale grows from the leading edge, which sends the far end of a long word
+   out by another third of its length. At 0.55 the two together threw it most
+   of the way across the empty half. */
+.pause__list { --break: calc(var(--item) * 0.22); }
+
+.pause__item {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+  padding: 0.42em 0.26em 0.42em 0.5em;
+  /* Width AND height bounded. On a 1366x768 the width-only size pushed the
+     last entry three pixels past the bottom, which a rotated row turns into
+     a visibly clipped corner. */
+  font-size: var(--item);
+  font-weight: 700;
+  font-style: italic;
+  line-height: 1.02;
+  /* Tight, and then tighter. The reference runs -0.14em, which is past what
+     this face survives; this is as far as it goes before the letters start
+     eating each other, and it is what makes a word read as one mass rather
+     than as spaced type. */
+  letter-spacing: -0.055em;
+  text-transform: uppercase;
+  color: var(--fg-dim);
+  transition:
+    color var(--dur-fast) var(--ease-out),
+    opacity var(--dur-fast) var(--ease-out);
+}
+
+/* EVERY UNSELECTED ENTRY WEARS THE SAME COLOUR.
+
+   Not three tints and not black: one whitish red, lit rather than
+   silhouetted, so the stack reads as a set of equals with exactly one of
+   them picked out. Black over the deep red measured about 2:1 — under the
+   3:1 large type is meant to clear — and this lifts it well past that while
+   staying inside the red family the half is painted in. */
+.pause__row .pause__item {
+  color: var(--ember);
+  opacity: 1;
+}
+
+/* THE SELECTED ENTRY INVERTS.
+
+   This is the part that makes it read as Persona rather than as a big menu:
+   the word does not brighten, it goes DARK and sits on a slab. The slab is
+   off-white, the fringe behind it is the one red, and the word on top is the
+   ground colour — three colours this site already had, in the arrangement
+   the game uses its own three in. */
+.pause__row .pause__item[data-on] {
+  color: var(--fg);
+  opacity: 1;
+  /* THIRTY PERCENT BIGGER, GROWN FROM THE TRAILING EDGE.
+
+     `scale` and not `font-size`: the blade, the second copy of the word and
+     the padding that gives the blade its overhang are all measured off this
+     box, and growing the box by transform grows the three of them in step.
+     Changing `font-size` would reflow the row, move the ragged left edge,
+     and rebuild the blade's polygon against a different rectangle — which
+     is the exact shape of the bug that once put the dark letters off the
+     slab by the difference between two percentages.
+
+     The origin is the LEFT edge because the break goes right: anchored
+     there, the extra width travels outward with the break instead of
+     against it, and the row's leading end stays on the ragged edge the
+     other four make. */
+  scale: 1.3;
+  transform-origin: left center;
+}
+
+/* THE SLASH IS A TRIANGLE.
+
+   Straight from the reference: `M 24.85,93.31 135.15,49.68 114.15,97.33 Z`
+   — three points, normalised to this box. A point at the lower left, an
+   apex at the upper right, and a third corner short of the trailing edge.
+   Every earlier attempt here was a quadrilateral, which is to say a skewed
+   bar, which is to say the thing it was supposed not to be.
+
+   A triangle does not cover a whole word, and that is not a flaw to design
+   around — it is the effect. The word is light where the blade misses it
+   and dark where it crosses, which the reference gets by drawing its text
+   twice and masking the second copy. `.pause__cut` is that second copy, and
+   it shares this exact polygon because it shares this exact box.
+
+   (The first version did it with `mix-blend-mode: difference` instead. That
+   inverts the accent to (55, 225, 225) — every letter came out cyan.) */
+/* ONE BOX FOR BOTH, which is the only reason the dark half lands on the
+   blade. The first attempt gave the blade a larger box than the word and
+   clipped each with "the same" polygon — percentages of two different
+   rectangles are not the same shape, and the dark letters sat off the slab
+   by the difference. Blade and cut are both `inset: 0` on the item now, so
+   one polygon means one shape. The item's own padding is what gives the
+   blade room to be bigger than the word. */
+.pause__wedge {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  /* NO FADE. IT IS NOT A STYLE CHOICE, IT WAS A BUG.
+
+     This used to cross-fade over `--dur-fast`. The second copy of the word
+     inside it — `.pause__cut` — has never had a transition, so it snapped on
+     the instant the selection moved while the plate underneath was still
+     coming up from zero. Arrow through the list faster than the fade and you
+     get neon letters hanging on the red with nothing behind them: sampled
+     every frame through 24 presses at 35ms apart, 29 frames out of 69 had no
+     plate on screen at all. Selection is discrete; so is the plate. */
+}
+
+.pause__wedge::before,
+.pause__wedge::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+/* THE ACCENT IS A FRINGE THAT OVERSHOOTS, not a half.
+
+   The reference draws the selector as two triangles, and the second one is
+   simply the first grown outward. Measured off its own path data, against a
+   plate 110.3 units wide and 47.65 tall:
+
+     left   +12.11   (11.0% of the width)
+     right   +9.11   ( 8.3%)
+     top     +2.19   ( 4.6% of the height)
+     bottom  -1.83   ( 3.8%, INSET — the one edge it pulls back from)
+
+   So the accent shows at both points and along the top and disappears
+   underneath, which is why it reads as a flag caught on the upper corner
+   rather than as an outline. Those four numbers are the whole shape. */
+/* The shape BEHIND the plate, and it stays the accent — it is what
+   overshoots at the points and along the top. */
+.pause__wedge::before {
+  background: var(--backing);
+  /* Left at the reference's own four numbers. Trimming the overshoot to
+     clear the name rail was tried and abandoned: it bought 23px at 1920 and
+     3px at 1440, which is where the contact actually is, so it was paying
+     with the shape and buying nothing. The rail is background typography
+     the menu is meant to cross — see the note on the stack. */
+  inset: -4.6% -8.3% 3.8% -11%;
+  clip-path: var(--slash);
+}
+
+/* The plate the word sits on: the off-white, as asked.
+
+   ON RECORD, BECAUSE IT HAS BEEN MEASURED TWICE: the neon inside it reads
+   about 1.4:1 against this. On the black plate it was 15:1. The white plane
+   is the call that was made, and this is the cost of it — if the cyan ever
+   needs to be readable rather than seen, either the plate goes dark again
+   or the cyan comes down to about #0e7d94, which clears 4.28:1 here. */
+.pause__wedge::after {
+  background: var(--fg);
+  clip-path: var(--slash);
+}
+
+.pause__item[data-on] .pause__wedge { opacity: 1; }
+
+/* The second copy of the word, dark, clipped to the same triangle in the
+   same box — so it lines up with the blade exactly and needs no numbers of
+   its own. Hidden until the entry is selected, because until then there is
+   no blade for it to be the inside of. */
+.pause__cut {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding: inherit;
+  color: var(--volt);
+  clip-path: var(--slash);
+  opacity: 0;
+  pointer-events: none;
+  /* Above the light copy, not below it. The label carries `z-index: 1` so
+     it clears the blade — which also put it over this, and the dark letters
+     came out as nothing but the anti-aliased edges showing round a white
+     word on a white slab. */
+  z-index: 2;
+}
+
+.pause__item[data-on] .pause__cut { opacity: 1; }
+
+.pause__item:focus-visible {
+  outline: var(--hair) solid var(--fg);
+  outline-offset: 4px;
+}
+
+.pause__label {
+  position: relative;
+  /* above both shapes, whatever they are doing */
+  z-index: 1;
+}
+
+/* The overhang stays black like every other entry. Only the half inside
+   the plate inverts, so the volt reads as "this one is lit" rather than as
+   a second colour the selected word happens to be. */
+.pause__item[data-on] .pause__label {
+  color: #000;
+}
+
+/* the route you are already on keeps a mark even when it is not selected */
+/* The route you are already on used to keep a hairline under it. It is gone
+   on request. Nothing replaces it: the menu opens ON the current route, so
+   the entry is already the selected one wearing the blade, and the rule was
+   only ever visible in the moment after you had arrowed off it. */
+
+/* --- what the screen tells you -------------------------------------------- */
+
+/* The stack runs over this, exactly as the game's runs over its own
+   description, and the game gives it no panel at all — the last entry just
+   passes behind the text. An opaque box here read as a black rectangle
+   dropped on the composition, which is a worse problem than the overlap it
+   was solving: the description is off-white and the entry behind it is grey
+   at a third opacity, so it stays legible on its own. */
+/* The reference stacks this in a specific order and it is not two
+   right-aligned lines: the description sits ABOVE a full-width rule and is
+   right-aligned to it, and the category sits BELOW the rule at the other
+   end. The rule runs between them rather than under both. */
+/* ONE LEFT EDGE FOR BOTH LINES.
+
+   The description used to be right-aligned and the status under it left-
+   aligned, in a box wide enough that the two never started anywhere near
+   each other. The reference stacks them on a single left edge with the rule
+   running off to the right, and that shared edge is the whole reason the
+   two read as one block rather than as two labels in a corner.
+
+   So the box is `max-content` — its width is the description's — pinned by
+   its right edge, and both lines are left-aligned inside it. The `min-width`
+   is only there so the rule has somewhere to go when the description is
+   short. */
+.pause__strip {
+  position: absolute;
+  right: var(--margin-x);
+  bottom: calc(var(--margin-y) + 4.4em);
+  z-index: 8;
+  width: max-content;
+  min-width: min(26ch, 46vw);
+  max-width: min(46ch, 70vw);
+  padding: 0;
+  text-align: left;
+}
+
+/* THE OUTLINE, DRAWN WITH SHADOWS AND NOT WITH A STROKE.
+
+   `-webkit-text-stroke` centres its stroke on the glyph edge, so half of it
+   grows inward and eats the letterform — at this weight it closes the
+   counters of `a` and `e`. Eight one-pixel shadows sit entirely outside the
+   glyph and leave the face exactly as drawn. The ninth is not an outline at
+   all: it is the soft drop the reference casts down and to the right, which
+   is most of why that HUD sits ON the image rather than in it.
+
+   One declaration, worn by all three lines, so they cannot come apart. */
+.pause__strip,
+.pause__hints {
+  text-shadow:
+    1px 0 0 #05050a, -1px 0 0 #05050a, 0 1px 0 #05050a, 0 -1px 0 #05050a,
+    1px 1px 0 #05050a, -1px -1px 0 #05050a, 1px -1px 0 #05050a, -1px 1px 0 #05050a,
+    2px 3px 4px rgba(0, 0, 0, 0.5);
+}
+
+/* ITALIC, AND THAT IS NOT A FLOURISH.
+
+   Every word in the reference's HUD is oblique, at the same angle as the
+   menu behind it. Set upright it reads as a caption that happens to be near
+   the menu; set with the stack, it reads as part of it. */
+.pause__note {
+  font-size: clamp(19px, 1.7vw, 30px);
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: -0.012em;
+  line-height: 1.05;
+  color: var(--fg);
+}
+
+/* The status, and the rule that runs off the end of it. Tucked hard under
+   the line above — in the reference these two nearly touch, and the gap is
+   what would make them read as two separate labels. */
+.pause__kind {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  margin-top: 0.1em;
+  font-family: var(--sans);
+  font-size: clamp(10px, 0.72vw, 13px);
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  color: var(--fg);
+}
+
+.pause__rule {
+  flex: 1;
+  height: 2px;
+  background: var(--fg);
+  /* the same treatment as the type: dark on both edges, and the same drop */
+  box-shadow: 0 1px 0 #05050a, 0 -1px 0 #05050a, 2px 3px 4px rgba(0, 0, 0, 0.5);
+}
+
+/* The bottom command row: the sound toggle, then the keys. It is anchored
+   as one thing so the toggle cannot drift off on its own again, and it sits
+   directly under the description strip, which shares its right margin —
+   the two of them read as one right-hand column rather than as three
+   separate things that happen to be near the bottom. */
+.pause__bar {
+  position: absolute;
+  right: var(--margin-x);
+  bottom: var(--margin-y);
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  /* wider than the gap BETWEEN the key hints, so the toggle reads as its
+     own item and not as a fourth key */
+  gap: 2.6em;
+}
+
+/* TWO COMMANDS, NAMED THE WAY A SENTENCE NAMES THEM.
+
+   Not `MOVE / SELECT / CLOSE` in caps. Move is not a command — the arrows
+   are how you look at a menu, not something you do to it, and the reference
+   does not list it either. What is left is the two things a press actually
+   does, set as words rather than as shouting. */
+/* TWO COMMANDS, AT THE SAME SIZE AS THE LINE ABOVE THEM.
+
+   Measured off the reference: its command words are the same cap height as
+   its description — not a small print row under a heading, but the second
+   half of a two-line statement. Mine were two thirds the size and read as
+   footnotes.
+
+   And they are words, not shouting: `Confirm` and `Close`, not `SELECT` and
+   `CLOSE`. `Move` is gone with them — the arrows are how you look at a menu,
+   not something you do to it, and the reference does not list it either. */
+.pause__hints {
+  display: flex;
+  align-items: center;
+  gap: 0.85em;
+  font-family: var(--sans);
+  font-size: clamp(18px, 1.6vw, 28px);
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: -0.012em;
+  text-transform: none;
+  line-height: 1;
+  color: var(--fg);
+}
+
+.pause__hints span {
+  display: inline-flex;
+  align-items: center;
+  /* the key and its word are one phrase; the gap BETWEEN phrases is the
+     one that separates them, and it is four times this */
+  gap: 0.22em;
+}
+
+/* THE KEY AS AN OBJECT, NOT AS AN OUTLINED WORD.
+
+   Light fill, dark glyph, thick dark edge, and corners rounded just enough
+   to be a keycap rather than a box — which is the reference's, and is the
+   inverse of what this was. An outlined transparent pill next to outlined
+   white type gave two things wearing the same treatment and no figure to
+   the ground; filling it puts the key in front of the label.
+
+   It carries no text-shadow of its own: the outline belongs to the type
+   around it, and repeating it on a dark glyph inside a light box would only
+   blur the glyph. */
+.pause__hints kbd {
+  display: inline-grid;
+  place-items: center;
+  /* Measured off the reference rather than eyeballed: its keycap is very
+     close to one em of the label's own type — the CJK glyphs beside it fill
+     their em box and the cap matches them. At 1.44em it was half again the
+     size of the words it belongs to and read as a button. */
+  min-width: 1.15em;
+  height: 1.15em;
+  padding: 0 0.14em;
+  border: 0.085em solid #05050a;
+  border-radius: 0.2em;
+  background: var(--fg);
+  color: #05050a;
+  font: inherit;
+  font-size: 0.86em;
+  font-weight: 700;
+  font-style: normal;
+  line-height: 1;
+  text-shadow: none;
+  box-shadow: 2px 3px 4px rgba(0, 0, 0, 0.5);
+}
+
+/* THE SPACE BAR IS DRAWN, NOT TYPESET.
+
+   `⎵` (U+23B5) was the obvious answer and it is the wrong one twice over. It
+   is drawn small and it is drawn ON the baseline, so a grid that centres its
+   em box leaves the ink at the very bottom of the keycap, under the border —
+   which is exactly what it did. Scaling it up with `font-size` then grew the
+   KEY as well, because the cap's `min-width` and `height` are in `em`, and
+   the space key came out a third bigger than the `C` beside it.
+
+   So the mark is three borders on a box: exact at any size, centred where it
+   is put rather than where a baseline leaves it, and with no font in the
+   stack that can fail to have it.
+
+   The word `Space` stays in the `kbd` for anything reading this out — it is
+   set at `font-size: 0`, which hides the glyph and not the text. A screen
+   reader announcing "space" is a better answer than one announcing whatever
+   it makes of U+23B5. */
+.pause__hints kbd.pause__space {
+  position: relative;
+}
+
+.pause__hints kbd.pause__space i {
+  font-size: 0;
+}
+
+.pause__hints kbd.pause__space::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0.58em;
+  height: 0.26em;
+  border: 0.1em solid currentColor;
+  border-top: 0;
+  border-radius: 0 0 0.06em 0.06em;
+  transform: translate(-50%, -42%);
+}
+
+/* Nothing of its own any more — it is a cell in `.pause__bar`. It keeps a
+   class because it is what stays when the key hints go away on touch. */
+.pause__extras {
+  display: flex;
+  align-items: center;
+}
+
+/* and it is on red now, so it is lit rather than inverted */
+/* THE TOGGLE SPEAKS THE ROW'S LANGUAGE.
+
+   It is a site control rather than one of the game's commands, so it is not
+   the same size — but at micro-caps next to two lines of large bold oblique
+   it read as something left behind from a different design. Same face, same
+   slant, same outline; smaller, and quieter until it is pointed at. */
+.pause__extras .snd {
+  font-size: clamp(13px, 1.05vw, 18px);
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: rgba(242, 242, 240, 0.7);
+  text-shadow:
+    1px 0 0 #05050a, -1px 0 0 #05050a, 0 1px 0 #05050a, 0 -1px 0 #05050a,
+    1px 1px 0 #05050a, -1px -1px 0 #05050a, 1px -1px 0 #05050a, -1px 1px 0 #05050a,
+    2px 3px 4px rgba(0, 0, 0, 0.5);
+}
+
+.pause__extras .snd:hover,
+.pause__extras .snd[data-state='on'] { color: var(--fg); }
+.pause__extras .snd:focus-visible { outline-color: var(--fg); }
+
+@media (max-width: 900px) {
+  .pause__hints { display: none; }        /* no keys to press */
+  .pause__strip { bottom: calc(var(--margin-y) + 3.2em); }
+  /* Left-aligned down here, and the centring translate has to come off
+     with it: the base rule pairs `left: 50%` with a -50% pull, and
+     overriding only the `left` left the pull in place and dragged the whole
+     stack 76-189px off the left edge at every narrow size. */
+  .pause__list {
+    left: var(--margin-x);
+    translate: 0 -50%;
+    text-align: left;
+  }
+  .pause__row { margin-right: 0; margin-left: calc(var(--px, 0) * var(--item)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pause__row,
+  .pause__item,
+  .pause__wedge,
+  .pause__openBars i { transition: none; }
+}
+
+/* --- the figure ---------------------------------------------------------- */
+
+/* The left half, where the game puts the protagonist. Sized in viewport
+   units rather than to its own art, so a sequence of any dimensions lands in
+   the same place — the canvas letterboxes the frames inside it. */
+/* SIZED TO THE LIGHT PANEL, AND NOW DELIBERATELY PAST IT.
+
+   Three sizing passes ago this had a hard rule: stay inside the diagonal
+   split, touch it, never cross it. That rule was mine, not asked for — the
+   reasoning was that the figure sat "under" the menu words and crossing
+   read as clutter behind the text. Two things make that reasoning wrong
+   for how big this has been asked to get since:
+
+     the words are `z-index: 5` and the figure is `z-index: 3`, so the text
+     stays legible on top of the figure at ANY size — crossing the split
+     was never a legibility risk, only ever a look I had decided on;
+
+     the hair is baked to `rgb(112, 3, 3)` specifically because that is what
+     the red half measures once composited — so hair crossing ONTO the red
+     half is not visible as an edge at all, it is the hole reading as a hole
+     over more of the panel it is supposed to be a hole IN.
+
+   So this is sized and placed without that ceiling. The one thing still
+   worth checking after moving either number is that the OPAQUE, non-hair
+   parts — the face, the headphones, the white hair strands rendered at
+   their own colour — do not paint a hard visible edge over the menu words.
+   `every.mjs` in the project notes checks the words stay readable at every
+   selection; it does not check this specifically, so look at the render. */
+.figure {
+  position: absolute;
+  /* 0.22 overshot. Back to roughly halfway between that and the 0.04
+     before it. */
+  left: calc(var(--margin-x) * 0.10);
+  /* ATTACHED TO THE TOP, NOT THE BOTTOM.
+
+     The box is taller than the image needs at this width, because the
+     image's own aspect (496:816) is wider-per-height than the box's.
+     `contain` letterboxes the difference, and which edge that gap sits on
+     is `object-position`: `bottom` put the gap at the TOP, which read as
+     the figure hanging low with dead space above its head. `top` moves the
+     gap to the bottom instead, so the content's top row IS the box's top
+     edge.
+
+     WHICH IS WHY THE TILT PUT A GAP THERE.
+
+     Rotating about the box's centre swings one end of that top edge down
+     by half the width times the sine of the angle — at 820px and 12deg,
+     about 85px. The edge is a straight diagonal cut, so it does not read as
+     the figure's own silhouette; it reads as the image ending. The lift
+     below is that number, tracked off the SAME width the box uses so it
+     stays correct when either the width or the angle changes, with a little
+     slack on top of it. */
+  --fig-w: min(58vw, 820px);
+  --fig-tilt-drop: calc(var(--fig-w) * 0.115);
+  top: calc(-1.5vh - var(--fig-tilt-drop));
+  /* Bigger again — third increase running, each one larger than the last
+     rather than another small step, since "a little bigger" kept coming
+     back as "still not big enough". */
+  width: var(--fig-w);
+  height: min(100vh, 1080px);
+  /* CONTAIN, NOT COVER. This is a figure with its own silhouette and its
+     own empty space around it; cropping it to fill a box would cut the part
+     that makes it read as a person hanging upside down. */
+  object-fit: contain;
+  object-position: center top;
+  /* THE TILT WAS THE WRONG SIGN.
+
+     `rotate(-6deg)` is counter-clockwise, which leans the TOP of the figure
+     LEFT — away from the panel, toward the rail. Reported as tilted the
+     wrong way and asked to tilt further right, which is BOTH a sign flip
+     and a bigger number: clockwise (positive), and roughly double the
+     angle, so the top of the head leans toward the menu rather than away
+     from it. Still rotated about the box's own centre. */
+  transform: rotate(12deg);
+  /* ABOVE THE NAME RAIL, BELOW THE WORDS.
+
+     The rail is background typography and the reference runs its character
+     in front of its own — set behind it, nine letters of AKKARAWAT crossed
+     the face. The list is lifted above both so the figure can never reach
+     the words even at a viewport where the panel is wider than expected. */
+  z-index: 3;
+  pointer-events: none;
+  user-select: none;
+}
+
+@media (max-width: 900px) {
+  /* behind the stack rather than beside it, and quieter, so it never
+     competes with the destinations for the same pixels */
+  .figure {
+    left: auto;
+    right: -12vw;
+    width: 86vw;
+    opacity: 0.35;
+  }
+}
+
+/* ---------------------------------------------------------------------
+   Shards.
+
+   The reference has thin lighter streaks running across its colour field on
+   the same diagonal as everything else — not a divider, and not glass, just
+   a few bars that keep a large flat area from reading as a flat area. They
+   are the one thing here with no job other than depth, so they are kept
+   very quiet and there are only three.
+   --------------------------------------------------------------------- */
+
+.pause__shards {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.pause__shards i {
+  position: absolute;
+  background: var(--fg);
+  transform: skewX(-17deg);
+}
+
+.pause__shards i:nth-child(1) { left: 42%; top: -8%; width: 2px;   height: 46%; opacity: 0.09; }
+.pause__shards i:nth-child(2) { left: 47%; top: -6%; width: 26px;  height: 62%; opacity: 0.035; }
+.pause__shards i:nth-child(3) { left: 78%; bottom: -10%; width: 1px; height: 38%; opacity: 0.07; }
+
+/* ---------------------------------------------------------------------
+   The side rail — the counter and the name, as one line.
+
+   Both were separate elements at different sizes, faces and angles, which
+   meant three things to keep in step every time one of them moved. They are
+   one rotated line now and the number is just its first word: same family,
+   same size, same quarter turn, by construction rather than by matching.
+
+   Rotated the other way from the first attempt so the letters face OUT
+   toward the edge, and flush to it — `left: 0` with no padding, because a
+   rail that stands off the side is a column, not an edge.
+   --------------------------------------------------------------------- */
+
+.pause__side {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: baseline;
+  /* Tight enough that the counter reads as a prefix of the name rather than
+     as a separate label sharing the edge with it — but not closed up, which
+     would make it one twelve-character word. */
+  gap: 0.18em;
+  /* A quarter turn clockwise about the top-left, then pushed back on by its
+     own height — after the turn the line box hangs off to the LEFT of the
+     origin and the panel's `overflow: hidden` would eat all of it.
+
+     Then pulled back by `--ink-inset`, which is the empty band above the
+     capitals inside the line box. Local +y is screen −x after the turn, so
+     adding it here moves the LETTERS onto the edge rather than the box. */
+  transform-origin: left top;
+  transform: rotate(90deg) translateY(calc(-100% + var(--ink-inset, 0.127em)))
+             translateX(calc(-1 * var(--ink-lead, 0.056em)));
+  /* THE SIZE HERE IS ONLY THE FALLBACK. `SideRail` measures the line and
+     overwrites this with the size that makes it exactly one viewport tall
+     — a `vh` cannot know how long a given string is at a given size. This
+     value is what shows for the one frame before that runs, so it is kept
+     near the answer rather than left at something that would flash. */
+  font-size: 12vh;
+  font-weight: 700;
+  font-style: italic;
+  line-height: 1;
+  /* Closed past touching. At -0.085 the counter still read as `0 3` and the
+     name still had daylight in it; this overlaps the sidebearings so the
+     glyphs run into one another and the rail is a single bar of type. The
+     one gap left on it is the flex `gap` above, between counter and name. */
+  letter-spacing: -0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  user-select: none;
+  pointer-events: none;
+}
+
+.pause__num {
+  color: #c2c2be;
+  /* So `01` and `05` are the same width. That is what lets the rail be
+     measured once and stay correct as the selection moves. */
+  font-variant-numeric: tabular-nums;
+}
+
+.pause__name { color: #000; }
+
+@media (max-width: 900px) {
+  /* the light panel is barely on screen at this width; the rail would be
+     running up the middle of the stack */
+  .pause__side,
+  .pause__shards { display: none; }
+}

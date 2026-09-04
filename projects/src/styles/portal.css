@@ -1,0 +1,461 @@
+/* ---------------------------------------------------------------------
+   Portal - the profile.
+
+   A torus that only ever faces the viewer is a ring, and a ring of smeared
+   metal is a conic-gradient masked to a band. Three stacked passes at the
+   same ring - a blurred halo, the chrome itself, and the colour that leaks
+   off the edge of polished metal - land close enough to the reference that
+   a 3D renderer would buy nothing but download size.
+   --------------------------------------------------------------------- */
+
+.portal {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+}
+
+.portal[hidden] {
+  display: none;
+}
+
+.portal__scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  opacity: 0;
+  /* the slow duration, not the standard one: with the scene running this
+     fades in alongside a hole that takes about a second to open, and a
+     ground that arrives half a second early reads as two separate events */
+  transition: opacity var(--dur-slow) var(--ease);
+}
+
+/* --- the ring --------------------------------------------------------- */
+
+.portal__stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(74vmin, 620px);
+  aspect-ratio: 1;
+
+  transform: perspective(1100px) rotateX(var(--tilt-x, 0deg))
+    rotateY(var(--tilt-y, 0deg));
+
+  /* The reveal is carried by scale alone, and the fade by the scrim behind
+     it. This is not a style choice: an ancestor with opacity below 1 creates
+     a backdrop root, and the refracting layers inside would then sample an
+     empty group instead of the gallery. Any opacity on this element - even
+     mid-transition - switches the refraction off. */
+  scale: 0.92;
+  transition: scale var(--dur-slow) var(--ease);
+}
+
+.portal.is-open .portal__stage {
+  scale: 1;
+}
+
+.portal__ringwrap {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.portal__halo,
+.portal__ring,
+.portal__fringe {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  /* the cursor turns all three together */
+  rotate: var(--spin, 0deg);
+}
+
+/* the metal. Alternating light and dark round the circle is what reads as
+   a curved reflective surface; the two colour stops are the fringes that
+   polished metal throws at grazing angles. */
+.portal__ring,
+.portal__halo,
+.portal__fringe {
+  background: conic-gradient(
+    from -20deg,
+    #101014 0deg,
+    #cfcdc7 18deg,
+    #f7f5f0 30deg,
+    #7c7e84 46deg,
+    #16161a 62deg,
+    #0c0c0f 76deg,
+    #b8551f 88deg,
+    #f2efe8 104deg,
+    #9a9ca1 122deg,
+    #24252b 142deg,
+    #0e0e12 158deg,
+    #e6e3dc 178deg,
+    #f7f5f0 190deg,
+    #5c5f66 208deg,
+    #131318 226deg,
+    #2b6a9e 240deg,
+    #dcd9d2 258deg,
+    #85878d 276deg,
+    #1b1b20 296deg,
+    #0b0b0e 316deg,
+    #d8d5ce 338deg,
+    #101014 360deg
+  );
+
+  /* closest-side matches the border-radius circle, so the band is a true
+     ring rather than a square gradient with rounded corners */
+  -webkit-mask: radial-gradient(
+    circle closest-side,
+    transparent 0 55%,
+    #000 58% 100%
+  );
+  mask: radial-gradient(circle closest-side, transparent 0 55%, #000 58% 100%);
+}
+
+.portal__ring {
+  filter: blur(2px) contrast(1.14) brightness(1.04);
+}
+
+.portal__halo {
+  filter: blur(30px) saturate(1.5);
+  opacity: 0.6;
+  scale: 1.04;
+}
+
+/* the colour that leaks off the edge, blurred wider and added on top */
+.portal__fringe {
+  filter: blur(9px) saturate(2.6);
+  opacity: 0.34;
+  mix-blend-mode: plus-lighter;
+  scale: 0.995;
+}
+
+
+/* --- PHASE 4: the band refracts -----------------------------------------
+   Everything above this is paint. These two layers are not: they sample
+   what is already on the screen behind them and bend it, so the ring
+   refracts the actual gallery rather than illustrating a reflection.
+
+   The stack, from the hole outward:
+
+     0    - 51%   the hole, where the record is
+     51   - 58%   the refracting lip: gallery, blurred and bent, no metal
+     58   - 100%  the chrome band
+     53   - 60%   the caustic, painted OVER the metal, so it samples the
+                  metal too and reads as light caught in the seam
+
+   Where backdrop-filter is unsupported neither layer paints anything and
+   what is left is exactly the phase 3 ring.
+   ----------------------------------------------------------------------- */
+
+.portal__glass,
+.portal__caustic {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.portal__glass {
+  -webkit-backdrop-filter: blur(16px) saturate(1.9) brightness(1.22);
+  backdrop-filter: blur(16px) saturate(1.9) brightness(1.22);
+
+  -webkit-mask: radial-gradient(
+    circle closest-side,
+    transparent 0 51%,
+    #000 54% 100%
+  );
+  mask: radial-gradient(circle closest-side, transparent 0 51%, #000 54% 100%);
+}
+
+/* a thin bright seam where the lip meets the metal */
+.portal__caustic {
+  -webkit-backdrop-filter: blur(3px) brightness(1.55) saturate(2.1);
+  backdrop-filter: blur(3px) brightness(1.55) saturate(2.1);
+  opacity: 0.85;
+
+  -webkit-mask: radial-gradient(
+    circle closest-side,
+    transparent 0 52%,
+    #000 55% 60%,
+    transparent 63%
+  );
+  mask: radial-gradient(
+    circle closest-side,
+    transparent 0 52%,
+    #000 55% 60%,
+    transparent 63%
+  );
+}
+
+/* Nothing to refract through an opaque ground. The gallery stays faintly
+   visible behind the portal, which is also what the reference does - the
+   pieces are still there, just a long way back. */
+.portal.is-open .portal__scrim {
+  opacity: 0.72;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .portal__glass,
+  .portal__caustic {
+    display: none;
+  }
+
+  /* without the refraction the ground can go back to being nearly solid */
+  .portal.is-open .portal__scrim {
+    opacity: 0.94;
+  }
+}
+
+/* the sampling is the expensive part, and a phone pays for it twice */
+@media (max-width: 900px) {
+  .portal__caustic {
+    display: none;
+  }
+
+  .portal__glass {
+    -webkit-backdrop-filter: blur(10px) saturate(1.5);
+    backdrop-filter: blur(10px) saturate(1.5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portal__glass,
+  .portal__caustic {
+    display: none;
+  }
+
+  .portal.is-open .portal__scrim {
+    opacity: 0.94;
+  }
+}
+
+/* --- what is inside the hole ------------------------------------------ */
+
+.portal__core {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5em;
+
+  width: 62%;
+  text-align: center;
+}
+
+.portal__name {
+  font-family: var(--serif);
+  font-size: var(--t-title);
+  font-weight: 400;
+  letter-spacing: var(--track-tight);
+  line-height: 1;
+}
+
+.portal__bio {
+  max-width: 30ch;
+  font-size: var(--t-caption);
+  line-height: 1.55;
+  color: var(--paper);
+}
+
+.portal__standing {
+  color: var(--paper-dim);
+}
+
+.portal__standing[hidden] {
+  display: none;
+}
+
+.portal__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.1em 1.5em;
+}
+
+.portal__link {
+  color: var(--paper-dim);
+  transition: color var(--dur-fast) var(--ease);
+}
+
+.portal__link:hover,
+.portal__link:focus-visible {
+  color: var(--paper);
+}
+
+/* =====================================================================
+   MOBILE - the ring shrinks and the record moves below it, because a
+   62% measure inside a 40vmin circle is four words to a line
+   ===================================================================== */
+
+@media (max-width: 900px) {
+  .portal {
+    place-items: start center;
+    padding: 16svh var(--margin-x) 12svh;
+    overflow-y: auto;
+  }
+
+  /* the ring stops being the frame the record sits inside and becomes a
+     block above it, so the measure is the column rather than a chord */
+  .portal__stage {
+    width: 100%;
+    aspect-ratio: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .portal__ringwrap {
+    position: relative;
+    inset: auto;
+    flex: 0 0 auto;
+    width: min(56vmin, 250px);
+    aspect-ratio: 1;
+  }
+
+  .portal__core {
+    width: 100%;
+    margin-top: clamp(26px, 7vw, 44px);
+  }
+
+  .portal__bio {
+    max-width: 38ch;
+  }
+
+  /* the heavy blurs are the expensive part; a phone gets the cheap ring */
+  .portal__halo {
+    filter: blur(18px);
+    opacity: 0.45;
+  }
+
+  .portal__fringe {
+    display: none;
+  }
+}
+
+/* the ring is an image, not information - if motion is unwelcome, so is a
+   heavily blurred spinning one */
+@media (prefers-reduced-motion: reduce) {
+  .portal__halo,
+  .portal__fringe {
+    display: none;
+  }
+
+  .portal__ring {
+    filter: none;
+    opacity: 0.8;
+  }
+}
+
+
+/* =====================================================================
+   WITH THE SCENE RUNNING
+
+   The chrome ring was a drawing of a lens. The hole is an actual one, run
+   over the finished scene, so the painted ring is not just redundant - it
+   would sit on top of the thing it was standing in for. The record stays
+   exactly where it was, in the DOM, held inside the shadow.
+   ===================================================================== */
+
+.is-gl .portal__ringwrap {
+  display: none;
+}
+
+/* there has to be a gallery left to bend */
+.is-gl .portal.is-open .portal__scrim {
+  opacity: 0.42;
+}
+
+/* the record sits in the shadow, so it needs no ring to sit inside */
+.is-gl .portal__core {
+  width: min(46vmin, 380px);
+
+  /* AND IT FADES WITH THE HOLE.
+
+     The note on .portal__stage above forbids opacity, because an ancestor
+     below 1 makes a backdrop root and the refracting layers inside it would
+     then sample an empty group. With the scene running there are no
+     refracting layers - the ring is hidden and the hole is cut in the
+     picture itself - so nothing here samples a backdrop and the objection
+     does not apply.
+
+     It has to fade, because the shadow is not there at the start. The hole
+     GROWS: for the first third of a second there is only a slight bend in
+     the gallery, and a paragraph of white type standing on the artwork
+     while it does that is unreadable and reads as a mistake. So the record
+     waits for its ground, and leaves before it. */
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease);
+}
+
+.is-gl .portal.is-open .portal__core {
+  opacity: 1;
+  transition: opacity var(--dur) var(--ease) 320ms;
+}
+
+
+/* The portal does not take the pointer away from the gallery. The scrim is
+   a tint, not a lid: wheel, drag and everything else reach the rail
+   underneath, and only the record itself is clickable. Closing is the
+   corner, or Escape. */
+.portal {
+  pointer-events: none;
+}
+
+.portal__core {
+  pointer-events: auto;
+}
+
+/* --- what sits in the hole ------------------------------------------- */
+
+/* The record used to. It is a plushie now — see `profile.js`.
+
+   The core's own rules are built for a stack of centred text: a column with
+   a gap and a 62% measure. A canvas wants none of that, so this replaces
+   the layout rather than adding to it, and takes more of the ring than the
+   words did because a toy read at 62% is a thumbnail. */
+.portal__core--toy {
+  display: grid;
+  place-items: center;
+  width: 74%;
+  aspect-ratio: 1;
+  gap: 0;
+}
+
+.portal__toy {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* it is drawn, not pressed: the scrim behind it is what closes the portal
+     and a canvas swallowing that click would trap the reader inside */
+  pointer-events: none;
+
+  /* THE BOUNCE IS CSS; THE SPIN IS THE RENDERER'S.
+
+     `plushie.ts` already turns her on its own, and that is shared with the
+     portfolio's About section — putting a hop in there would make her hop
+     on a desk too. This is the one place she should be bouncing, so the
+     bounce lives here, on the element, and moves the whole canvas rather
+     than the model inside it.
+
+     Asymmetric easing on purpose: quick up, slow over the top, quick down.
+     A `sine` bounce reads as floating, which is a different animal. */
+  animation: toy-bounce 1.15s cubic-bezier(0.34, 0, 0.28, 1) infinite;
+}
+
+@keyframes toy-bounce {
+  0%   { transform: translateY(4%)   scaleY(0.97) scaleX(1.03); }
+  22%  { transform: translateY(-7%)  scaleY(1.02) scaleX(0.99); }
+  45%  { transform: translateY(-9.5%) scaleY(1) scaleX(1); }
+  70%  { transform: translateY(-4%)  scaleY(1) scaleX(1); }
+  100% { transform: translateY(4%)   scaleY(0.97) scaleX(1.03); }
+}
+
+/* she keeps turning — that is the renderer's own reduced-motion decision
+   to make — but she stops jumping */
+@media (prefers-reduced-motion: reduce) {
+  .portal__toy { animation: none; }
+}

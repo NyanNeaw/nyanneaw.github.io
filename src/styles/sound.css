@@ -1,0 +1,103 @@
+/* ---------------------------------------------------------------------
+   The sound toggle's clothes, in their own file because TWO ENTRIES WEAR
+   THEM.
+
+   `site.css` is the portfolio's stylesheet and the gallery does not load it
+   — it has its own, and pulling the whole thing in for one control would
+   drag `.home`, `.certs` and every other selector across with it. The
+   toggle now exists on both sides (React there, vanilla here), calling one
+   shared `audio.ts`, so its rules move out to where both can link them.
+   Same reasoning as `pause.css`: one description of what a thing looks
+   like, two documents using it.
+   --------------------------------------------------------------------- */
+
+/* --- the sound toggle -------------------------------------------------- */
+/* Two placements, one control. In the bar it is another nav item; in the
+   intro it sits in a corner, because pressing it there is the only gesture
+   a first-time reader can make before the sequence is over.
+
+   NO BORDER. It sits among nav links, which have none, and a pill in that
+   row read as the one thing on the bar asking to be pressed. The state is
+   carried entirely by the meter: three bars standing up, or a flat line.
+   That is the same shape a mute is anywhere else, and it needs no frame
+   around it to be read.
+
+   The focus ring stays. A control with no border and no focus ring is a
+   control a keyboard cannot find. */
+
+.snd {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7em;
+  padding: 0.35em 0;
+  border: 0;
+  background: none;
+  color: var(--fg-dim);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.snd:hover { color: var(--fg); }
+
+.snd:focus-visible {
+  color: var(--fg);
+  outline: var(--hair) solid var(--fg);
+  outline-offset: 4px;
+}
+
+/* The meter tells the truth: bars stand up only when sound is genuinely
+   coming out. Blocked and muted both show a flat line, because in both
+   cases nothing is audible — the label is what separates "you said no" from
+   "the browser is waiting for you". */
+.snd[data-state='on'] { color: var(--fg); }
+
+/* and blocked is the one asking to be pressed, so it is the bright one */
+.snd[data-state='blocked'] { color: var(--fg); }
+.snd[data-state='muted'] { color: var(--fg-dim); }
+
+/* three bars that stand up when sound is on. At rest they are a flat line,
+   which is the same shape a muted meter has anywhere else. */
+.snd__bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 11px;
+}
+
+.snd__bars i {
+  width: 2px;
+  height: 2px;
+  background: currentColor;
+  transition: height var(--dur) var(--ease-out);
+}
+
+.snd[data-state='on'] .snd__bars i:nth-child(1) { height: 5px; }
+.snd[data-state='on'] .snd__bars i:nth-child(2) { height: 11px; }
+.snd[data-state='on'] .snd__bars i:nth-child(3) { height: 7px; }
+
+/* a blocked meter breathes, so it reads as waiting rather than as off */
+@media (prefers-reduced-motion: no-preference) {
+  .snd[data-state='blocked'] .snd__bars i {
+    animation: snd-wait 1.6s ease-in-out infinite;
+  }
+  .snd[data-state='blocked'] .snd__bars i:nth-child(2) { animation-delay: 0.12s; }
+  .snd[data-state='blocked'] .snd__bars i:nth-child(3) { animation-delay: 0.24s; }
+}
+
+@keyframes snd-wait {
+  0%, 100% { height: 2px; }
+  50%      { height: 7px; }
+}
+
+.snd--intro {
+  position: absolute;
+  top: var(--margin-y);
+  right: var(--margin-x);
+  z-index: 12;
+}
+
+@media (max-width: 640px) {
+  /* the word goes, the meter stays: the bars alone still read as sound */
+  .snd__word { display: none; }
+}

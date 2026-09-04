@@ -1,0 +1,803 @@
+/* ---------------------------------------------------------------------
+   Intro — the cinematic layer that sits over the homepage.
+
+   BLENDING NOTE, because the whole swoosh depends on it:
+   `mix-blend-mode` blends an element with the backdrop of its *stacking
+   context*, and anything that creates a stacking context (transform,
+   opacity, filter, isolation) closes that group off. So the swoosh layers
+   and the type they invert must be siblings inside ONE painted group —
+   `.intro__shake` — and that group must paint an opaque ground of its own,
+   or `difference` would have nothing but transparent black to work against.
+   Never wrap the swoosh in a transformed div: it would isolate itself and
+   the inversion would silently stop happening.
+   --------------------------------------------------------------------- */
+
+/* Deliberately transparent. `.intro__shake` paints the ground and covers the
+   whole viewport, and once the exit swaps it for the two panels those carry
+   their own. A background here instead would be an opaque black sheet still
+   sitting over the homepage while the doors are open — the doors would part
+   onto nothing and the page would only appear when the intro unmounted. */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  isolation: isolate;
+  overflow: hidden;
+  /* letters mid-flight must never push the page around */
+  contain: strict;
+}
+
+/* the painted group: ground + grid + type + swoosh, shaken as one body */
+.intro__shake {
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+  will-change: transform;
+}
+
+/* --- corner ticks ------------------------------------------------------ */
+
+.ticks {
+  position: absolute;
+  inset: var(--margin-y) var(--margin-x);
+  pointer-events: none;
+}
+
+.tick {
+  position: absolute;
+  width: var(--tick);
+  height: var(--tick);
+  border: 0 solid var(--line);
+}
+
+.tick--tl { top: 0; left: 0; border-top-width: var(--hair); border-left-width: var(--hair); }
+.tick--tr { top: 0; right: 0; border-top-width: var(--hair); border-right-width: var(--hair); }
+.tick--bl { bottom: 0; left: 0; border-bottom-width: var(--hair); border-left-width: var(--hair); }
+.tick--br { bottom: 0; right: 0; border-bottom-width: var(--hair); border-right-width: var(--hair); }
+
+/* --- stage ------------------------------------------------------------ */
+
+.stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 0 var(--margin-x);
+}
+
+/* --- the wordmark ----------------------------------------------------- */
+
+/* The blade's soft edge, and the one blur in the piece that is affordable.
+
+   Text has a razor-sharp antialiased edge, and no amount of layered
+   `text-shadow` hides that: the shadows ramp outward from a hard boundary,
+   so the boundary stays visible as a band. What removes it is blurring the
+   letterforms themselves — and `filter: blur` on the nine live letters costs
+   twelve frames a second, because each of them is transformed independently
+   and re-rasterises every frame.
+
+   This is one static copy of the whole word instead. It never moves relative
+   to its parent, so the compositor rasterises the blur once and then just
+   moves the layer around with everything else. Letter-shaped soft glow, for
+   a single raster.
+
+   It cannot follow the cursor field's per-letter lean, which at this blur
+   radius is a mismatch of a few pixels nobody will ever see. */
+/* The letters and their halo, as one body.
+
+   `perspective` lives here rather than on `.name` because this sits between
+   them now, and the flights need it to reach the letters. The scale is
+   driven straight off `--blade`, so the word swells with the ignition and
+   breathes with the hum — one transform on one element, and the halo comes
+   with it. */
+.name__core {
+  display: block;
+  position: relative;
+  perspective: 1400px;
+  transform: scale(calc(1 + var(--blade, 0) * 0.035));
+}
+
+.name__halo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  color: #ff3a3a;
+  /* The one knob worth turning if the hover feels heavy on a given
+     machine: cost scales with this radius and nothing else here does. */
+  filter: blur(0.055em);
+  opacity: calc(var(--blade, 0) * 0.9);
+  pointer-events: none;
+  /* Not promoted to its own layer, though in principle it should be — a
+     static blur inside a moving parent is exactly what compositing is for.
+     Measured, forcing the layer made it four times worse, because the test
+     browser rasterises in software and pays for the extra surface rather
+     than saving on the blur. Left un-promoted because that is the version
+     that is faster where it can actually be checked. */
+  will-change: opacity;
+}
+
+/* The soft half of the blade, and the halation off it.
+
+   Neither is blurred. A radial gradient IS a falloff — asking the compositor
+   to blur something in order to produce one is paying twice — and both of
+   these are just an opacity on a layer, which is what lets the flicker run
+   for free.
+
+   `--blade` is driven by the button: an ignition curve on the way in, then a
+   loop that never quite settles. */
+.name__bloom {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 128%;
+  height: 320%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 70, 70, 0.36),
+    rgba(200, 30, 30, 0.17) 44%,
+    rgba(138, 3, 3, 0) 76%
+  );
+  opacity: calc(var(--blade, 0) * 0.95);
+  pointer-events: none;
+}
+
+/* The streak a bright source leaves across a lens. Wide, short, and centred
+   on the word — the one thing that makes a glow read as photographed light
+   rather than as a drawn halo. */
+.name__streak {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 210%;
+  height: 62%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    58% 50% at 50% 50%,
+    rgba(255, 220, 220, 0.5),
+    rgba(255, 90, 90, 0.28) 34%,
+    rgba(200, 30, 30, 0.1) 62%,
+    rgba(138, 3, 3, 0) 88%
+  );
+  opacity: calc(var(--blade, 0) * 0.85);
+  pointer-events: none;
+}
+
+.name {
+  position: relative;
+  /* inline-block letters rather than flex children: letter-spacing is what
+     sets the tracking of a wordmark, and it does not apply between flex
+     items. The row is centred by text-align on the grid cell instead. */
+  text-align: center;
+  font-size: var(--t-name);
+  font-weight: 700;
+  letter-spacing: var(--track-name);
+  line-height: 0.86;
+  color: var(--fg);
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.letter {
+  display: inline-block;
+  vertical-align: baseline;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+
+/* The letter that breaks the word.
+
+   Hidden from the stylesheet, not by the timeline. A `set` at position zero
+   of a sub-timeline that is itself added at 0.45s does not run until 0.45s,
+   so the T sat in the finished word through the whole lead-in before a
+   single letter had flown. Phase 3 gives it its opacity back when it
+   arrives. Do not delete this rule: without it the bug is silent and only
+   visible in the first half second. */
+.letter--striker {
+  position: relative;
+  z-index: 2;
+  opacity: 0;
+}
+
+/* The cursor field's half of the letter.
+
+   Two owners, two elements. GSAP writes the whole `transform` property on
+   `.letter` sixty times a second during the sequence, so anything the
+   cursor wrote there would survive exactly one frame. The field writes
+   custom properties instead and CSS composes them here, on a span the
+   timeline never touches. */
+.letter__lean {
+  position: relative;
+  display: inline-block;
+  transform: translate3d(var(--hx, 0px), var(--hy, 0px), var(--hz, 0px))
+    rotateY(var(--hr, 0deg))
+    scale(var(--hs, 1));
+  /* Lit, not outlined.
+
+     A hard stroke around the glyph is an outline — a border. What a blade
+     looks like is a white-hot core with the colour bleeding out of it and
+     falling off, so this is two shadows: white right at the letterform, then
+     then pink, then red, with the radii OVERLAPPING. Overlap is the whole
+     point: two shadows with a gap between their radii leave the red with an
+     outer edge of its own, and an edge is exactly what a blade does not
+     have — it read as a hard band around the letters rather than as light
+     coming off them. Three steps of colour and radius, each starting inside
+     the last, and the ramp is continuous. `.name__bloom` below carries
+     everything past 0.28em, because blur radius is paid for on every frame
+     that repaints and this repaints on every frame of the hover rumble.
+
+     Transparent copies of both at rest, so the list has a shape to
+     interpolate towards — a transition from `none` cuts rather than fades. */
+  text-shadow:
+    0 0 0.05em rgba(255, 255, 255, 0),
+    0 0 0.12em rgba(255, 150, 150, 0);
+  /* `none`, not `blur(0em)`.
+
+     The core does go soft when the blade lights — blown-out white has no
+     crisp edge, and letterforms left razor sharp inside a soft halo read as
+     type with a glow stuck on rather than as something emitting. But ANY
+     filter value other than `none` groups the element, and nine grouped
+     letters cost the sequence four frames over fifty milliseconds even at a
+     radius of zero. So it is `none` until it is lit, which means the blur
+     snaps in rather than fading — which is what ignition does anyway. */
+  filter: none;
+  transition:
+    color var(--dur) var(--ease-out),
+    text-shadow var(--dur) var(--ease-out);
+}
+
+/* `:has` rather than a class toggled from JS: the button and the wordmark
+   share an ancestor and nothing else needs to know about it. */
+.intro__shake:has(.enter:hover) .letter__lean,
+.intro__shake:has(.enter:focus-visible) .letter__lean {
+  color: #ffffff;
+  text-shadow:
+    0 0 0.05em rgba(255, 255, 255, 0.92),
+    0 0 0.12em rgba(255, 150, 150, 0.7);
+  filter: blur(0.006em);
+}
+
+/* The soft half of the blade, and the halation off it.
+
+   Neither is blurred. A radial gradient IS a falloff — asking the compositor
+   to blur something in order to produce one is paying twice — and both of
+   these are just an opacity on a layer, which is what lets the flicker run
+   for free.
+
+   `--blade` is driven by the button: an ignition curve on the way in, then a
+   loop that never quite settles. */
+.name__bloom {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 128%;
+  height: 320%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 70, 70, 0.36),
+    rgba(200, 30, 30, 0.17) 44%,
+    rgba(138, 3, 3, 0) 76%
+  );
+  opacity: calc(var(--blade, 0) * 0.95);
+  pointer-events: none;
+}
+
+/* The streak a bright source leaves across a lens. Wide, short, and centred
+   on the word — the one thing that makes a glow read as photographed light
+   rather than as a drawn halo. */
+.name__streak {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 210%;
+  height: 62%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    58% 50% at 50% 50%,
+    rgba(255, 220, 220, 0.5),
+    rgba(255, 90, 90, 0.28) 34%,
+    rgba(200, 30, 30, 0.1) 62%,
+    rgba(138, 3, 3, 0) 88%
+  );
+  opacity: calc(var(--blade, 0) * 0.85);
+  pointer-events: none;
+}
+
+.name {
+  position: relative;
+  /* inline-block letters rather than flex children: letter-spacing is what
+     sets the tracking of a wordmark, and it does not apply between flex
+     items. The row is centred by text-align on the grid cell instead. */
+  text-align: center;
+  font-size: var(--t-name);
+  font-weight: 700;
+  letter-spacing: var(--track-name);
+  line-height: 0.86;
+  color: var(--fg);
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.letter {
+  display: inline-block;
+  vertical-align: baseline;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+
+/* The letter that breaks the word.
+
+   Hidden from the stylesheet, not by the timeline. A `set` at position zero
+   of a sub-timeline that is itself added at 0.45s does not run until 0.45s,
+   so the T sat in the finished word through the whole lead-in before a
+   single letter had flown. Phase 3 gives it its opacity back when it
+   arrives. Do not delete this rule: without it the bug is silent and only
+   visible in the first half second. */
+.letter--striker {
+  position: relative;
+  z-index: 2;
+  opacity: 0;
+}
+
+/* The cursor field's half of the letter.
+
+   Two owners, two elements. GSAP writes the whole `transform` property on
+   `.letter` sixty times a second during the sequence, so anything the
+   cursor wrote there would survive exactly one frame. The field writes
+   custom properties instead and CSS composes them here, on a span the
+   timeline never touches. */
+.letter__lean {
+  position: relative;
+  display: inline-block;
+  transform: translate3d(var(--hx, 0px), var(--hy, 0px), var(--hz, 0px))
+    rotateY(var(--hr, 0deg))
+    scale(var(--hs, 1));
+  /* The wordmark answers the door being hovered too. Width in `em` so it
+     stays in proportion as the display size scales — 2px would vanish on
+     164px type — and `paint-order` keeps the stroke behind the fill so the
+     letterforms stay white with red only outside them. */
+  -webkit-text-stroke: 0.09em transparent;
+  paint-order: stroke fill;
+  /* Three transparent shadows at rest rather than `none`, so the list has a
+     shape to interpolate towards — a transition from `none` to three
+     shadows does not animate, it cuts. */
+  /* Two tight shadows, and tight is the whole point.
+
+     A blur is paid for per pixel of radius, on every frame the thing
+     repaints — and this repaints on every frame of the hover rumble. The
+     first version reached 0.66em and ran at thirty; `filter: drop-shadow`
+     instead of `text-shadow` was worse still, at twelve. What carries the
+     big soft part of the glow is `.name__bloom` below: one gradient, no
+     blur, no per-frame cost. These two only need to hug the letterforms. */
+  text-shadow:
+    0 0 0.045em rgba(200, 30, 30, 0),
+    0 0 0.13em rgba(200, 30, 30, 0);
+  transition:
+    -webkit-text-stroke-color var(--dur) var(--ease-out),
+    text-shadow var(--dur) var(--ease-out);
+}
+
+/* `:has` rather than a class toggled from JS: the button and the wordmark
+   share an ancestor and nothing else needs to know about it. */
+.intro__shake:has(.enter:hover) .letter__lean,
+.intro__shake:has(.enter:focus-visible) .letter__lean {
+  -webkit-text-stroke-color: var(--accent-lit);
+  text-shadow:
+    0 0 0.045em rgba(200, 30, 30, 0.95),
+    0 0 0.13em rgba(200, 30, 30, 0.6);
+}
+
+/* --- fragments -------------------------------------------------------- */
+
+.fragments {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.fragment {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 3px;
+  height: 3px;
+  background: var(--fg);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.fragment--accent { background: var(--accent-lit); }
+.fragment--deep   { background: var(--accent); }
+.fragment--bar    { width: 14px; height: var(--hair); }
+
+/* --- swoosh ----------------------------------------------------------- */
+/* Three sibling layers, each transformed on its own. See the note up top:
+   a shared wrapper would create a stacking context, that context would close
+   the blend group, and the inversion would quietly stop happening. */
+
+.swoosh {
+  position: absolute;
+  top: 50%;
+  /* Geometry through custom properties so a layer's own offset and width
+     survive the media query — a plain `.swoosh { width }` override later in
+     the file would otherwise reset every layer back to the blade's size. */
+  left: var(--sw-x, 0px);
+  width: var(--sw-w, 15vw);
+  min-width: 132px;
+  /* 120vh, not 260.
+
+     Every one of these layers carries a blend mode, and a blend mode makes
+     the compositor read the backdrop back over the layer's whole box on
+     every frame it is visible. Four layers at 105vw x 260vh was five and a
+     half million blended pixels a frame — nearly three viewports — and the
+     sweep dropped to twenty frames a second because of it. A box tilted
+     eight degrees needs 100/cos(8) plus its own width times tan(8) to cover
+     the screen, which is under 112vh here. The rest was paying for nothing. */
+  height: 120vh;
+  margin-top: -60vh;
+  pointer-events: none;
+  opacity: 0;
+  /* out of the paint tree between sweeps — see SwooshEffect */
+  display: none;
+  will-change: transform, opacity;
+}
+
+/* The inverter. White through `difference` turns off-white type near-black
+   and near-black ground light.
+
+   The alpha plateau is the whole effect. A gradient that only touches 1.0 at
+   a single stop inverts nothing — it lands every pixel it crosses on the same
+   mid-grey, letters coming down and ground coming up until the type merges
+   into its own background. It needs a stretch at full strength with soft
+   shoulders either side, not a peak.
+
+   Which then forces the box to be narrow. Full-strength white is opaque
+   white, and 30vw of it crossing the frame is a wall with a wordmark behind
+   it. At 15vw the same alpha reads as a blade of light, which is the thing
+   this is supposed to be. */
+.swoosh--band {
+  mix-blend-mode: difference;
+  background: linear-gradient(
+    to right,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.06) 30%,
+    rgba(255, 255, 255, 0.42) 52%,
+    rgba(255, 255, 255, 0.92) 64%,
+    rgba(255, 255, 255, 1) 78%,
+    rgba(255, 255, 255, 0.9) 88%,
+    rgba(255, 255, 255, 0.3) 95%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+
+/* The leading edge. Held in the front 16% of the box, ahead of the plateau:
+   screened red sitting on top of an inverted letter lifts it straight back
+   out of the inversion, so the two effects are kept off each other. */
+.swoosh--core {
+  --sw-x: 9vw;
+  --sw-w: 9vw;
+  min-width: 80px;
+  mix-blend-mode: screen;
+  background: linear-gradient(
+    to right,
+    rgba(138, 3, 3, 0) 0%,
+    rgba(138, 3, 3, 0) 40%,
+    rgba(160, 10, 10, 0.26) 60%,
+    rgba(220, 50, 50, 0.66) 80%,
+    rgba(240, 110, 110, 0.85) 92%,
+    rgba(240, 110, 110, 0) 100%
+  );
+}
+
+/* --- impact flash ----------------------------------------------------- */
+
+/* Light thrown BY the impact, not a colour filter over it. A flat fill at
+   any usable opacity turns the whole frame red and the restraint the rest of
+   the palette is built on goes with it; a radial keeps the red where the hit
+   happened and leaves the corners black. */
+.flash {
+  position: absolute;
+  z-index: 0;
+  /* out of the paint tree until it fires — see impactFlash() */
+  display: none;
+  /* NOT inset 0.
+
+     A full-viewport element with `mix-blend-mode` makes the compositor read
+     back the whole frame's backdrop on every frame it is visible, and this
+     one is visible during the single busiest moment in the piece. The
+     gradient is transparent outside the middle of the frame anyway, so the
+     box is cut down to the part that actually lights and the blend costs a
+     third of what it did. Measured: it was half of a 66ms frame. */
+  inset: 16% 14%;
+  background: radial-gradient(
+    68% 52% at 58% 50%,
+    rgba(240, 96, 96, 0.95) 0%,
+    rgba(200, 30, 30, 0.5) 32%,
+    rgba(138, 3, 3, 0.12) 62%,
+    rgba(138, 3, 3, 0) 84%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+}
+
+/* --- skip ------------------------------------------------------------- */
+
+.skip {
+  position: absolute;
+  /* clear of the bottom-right corner tick rather than sitting across it.
+     The padding is hit area, so the negative offsets keep the glyphs on the
+     same optical line they would sit on without it. */
+  right: calc(var(--margin-x) + var(--tick));
+  bottom: calc(var(--margin-y) - 16px);
+  padding: 16px;
+  z-index: 3;
+  color: var(--fg-dim);
+  opacity: 0;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.skip:hover,
+.skip:focus-visible {
+  color: var(--fg);
+}
+
+/* --- enter button ----------------------------------------------------- */
+
+.enter-wrap {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  opacity: 0;
+  /* An `opacity: 0` element still hit-tests. The button exists from the
+     first frame so its assembly has something to animate, which meant a
+     pointer resting where it was going to appear was hovering it through
+     the whole intro — lighting the blade over letters that were still in
+     the air. It does not accept a pointer until it is actually a door. */
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.enter[aria-hidden='false'] {
+  pointer-events: auto;
+}
+
+/* Sized on `.enter.label` rather than `.enter`, because `.label` sets the
+   micro size and a single class cannot outrank it. */
+.enter.label {
+  font-size: clamp(12px, 1.05vw, 18px);
+}
+
+.enter {
+  position: relative;
+  display: block;
+  padding: 1.5em 3.4em;
+  /* also on the button itself, so the focus outline follows the same shape
+     as the border rather than boxing a rounded thing in a rectangle */
+  border-radius: var(--radius-btn);
+  color: var(--fg);
+  will-change: transform;
+}
+
+.enter__frame {
+  position: absolute;
+  inset: 0;
+  border: var(--hair) solid var(--line);
+  border-radius: var(--radius-btn);
+  will-change: transform;
+  box-shadow:
+    0 0 18px rgba(200, 30, 30, 0),
+    0 0 48px rgba(200, 30, 30, 0);
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur) var(--ease-out);
+}
+
+.enter:hover .enter__frame,
+.enter:focus-visible .enter__frame {
+  border-color: var(--accent-lit);
+  box-shadow:
+    0 0 18px rgba(200, 30, 30, 0.5),
+    0 0 48px rgba(200, 30, 30, 0.26);
+}
+
+.enter__text {
+  position: relative;
+  display: block;
+  /* The stroke is always there and always the same width — only its colour
+     changes on hover. Transitioning the width instead would reflow the
+     glyphs' apparent weight, and `paint-order` puts the stroke behind the
+     fill so the letterforms stay crisp with the red showing only outside
+     them. */
+  /* the same blade treatment as the wordmark, at label size */
+  text-shadow:
+    0 0 0.25em rgba(255, 255, 255, 0),
+    0 0 0.8em rgba(255, 70, 70, 0),
+    0 0 1.8em rgba(200, 30, 30, 0);
+  transition:
+    color var(--dur) var(--ease-out),
+    text-shadow var(--dur) var(--ease-out);
+  will-change: transform, opacity;
+}
+
+.enter:hover .enter__text,
+.enter:focus-visible .enter__text {
+  color: #ffffff;
+  text-shadow:
+    0 0 0.25em rgba(255, 255, 255, 0.9),
+    0 0 0.8em rgba(255, 70, 70, 0.85),
+    0 0 1.8em rgba(200, 30, 30, 0.6);
+}
+
+/* a single red tick that only exists on hover — the one warning light */
+.enter__pip {
+  position: absolute;
+  top: 50%;
+  left: 1.1em;
+  width: 4px;
+  height: 4px;
+  margin-top: -2px;
+  background: var(--accent-lit);
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+.enter:hover .enter__pip,
+.enter:focus-visible .enter__pip {
+  opacity: 1;
+}
+
+/* --- exit panels ------------------------------------------------------ */
+
+.panels {
+  position: absolute;
+  inset: 0;
+  display: none;
+  z-index: 4;
+}
+
+.panels[data-active='true'] {
+  display: block;
+}
+
+.panel {
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+  isolation: isolate;
+  overflow: hidden;
+  will-change: transform;
+}
+
+.panel--l { clip-path: inset(0 50% 0 0); }
+.panel--r { clip-path: inset(0 0 0 50%); }
+
+/* the seam the doors open along */
+/* The cut.
+
+   Not a hairline that grows — a blade that is simply there. It arrives at
+   full length in a single frame, which is the only way a slice reads as a
+   slice instead of as a wipe, and for the two frames it exists it is the
+   brightest thing on screen. */
+.seam {
+  position: absolute;
+  top: -4%;
+  bottom: -4%;
+  left: 50%;
+  width: 3px;
+  margin-left: -1.5px;
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.85) 12%,
+    #ffffff 50%,
+    rgba(255, 255, 255, 0.85) 88%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  box-shadow:
+    0 0 26px 6px rgba(255, 255, 255, 0.42),
+    0 0 74px 24px rgba(200, 30, 30, 0.34);
+  mix-blend-mode: screen;
+  transform: scaleY(0);
+  opacity: 0;
+  z-index: 5;
+  will-change: transform, opacity;
+}
+
+/* --- narrow screens --------------------------------------------------- */
+
+@media (max-width: 760px) {
+  .name__core { perspective: 900px; }
+
+  /* room to tap, and a label that is still a label at this size */
+  .enter.label {
+    padding: 1.5em 2.6em;
+    font-size: 13px;
+  }
+  .swoosh { --sw-w: 34vw; height: 116vh; margin-top: -58vh; }
+  .swoosh--bloom { --sw-x: -26vw; --sw-w: 86vw; }
+}
+
+/* --- the light that follows the cursor -------------------------------- */
+/* Deliberately OUTSIDE the shaken group. It is a light, not a thing in the
+   scene — it should not rumble along with the frame — and keeping the last
+   blend layer out of that group is what lets the camera move without
+   re-rasterising the viewport every frame. It still blends against the
+   scene, because `.intro` isolates one level up. */
+
+.glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 640px;
+  height: 640px;
+  margin: -320px 0 0 -320px;
+  transform: translate3d(var(--fx, -50vw), var(--fy, -50vh), 0);
+  background: radial-gradient(
+    closest-side,
+    rgba(242, 242, 240, 0.115),
+    rgba(242, 242, 240, 0.05) 40%,
+    rgba(242, 242, 240, 0) 72%
+  );
+  /* No `mix-blend-mode` here, deliberately.
+
+     Over a near-black ground `screen` and ordinary alpha compositing give
+     the same pixels — screen against black returns the source colour, and
+     over white type at this alpha the two differ by about one value in 255.
+     What they do not share is the cost: a blend layer forces its whole group
+     to re-rasterise on any frame the group moves, and this one is visible
+     exactly when the camera is busiest. Measured: it was the difference
+     between the hover rumble running at thirty and at sixty. */
+  pointer-events: none;
+  /* `--fo` is the cursor field saying the pointer is on the page; `--fdim`
+     is the door saying it has taken over. The transition animates the
+     product of the two. */
+  opacity: calc(var(--fo, 0) * var(--fdim, 1));
+  transition: opacity 300ms var(--ease-out);
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce), (hover: none) {
+  .glow { display: none; }
+}
+
+/* --- the arrival ------------------------------------------------------ */
+
+
+/* ---------------------------------------------------------------------
+   The front door.
+
+   Above the intro, because it is in front of it, and above the site for the
+   same reason. It is a button rather than a div: the whole viewport is the
+   target, and a target that only answers a mouse locks out everyone who
+   does not use one.
+   --------------------------------------------------------------------- */
+
+.gate {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: var(--bg);
+  cursor: pointer;
+  /* the door is the only thing on screen; nothing behind it is reachable */
+  touch-action: manipulation;
+}
+
+.gate:focus-visible {
+  outline: var(--hair) solid var(--fg-dim);
+  outline-offset: -8px;
+}
+
+/* Nothing on it at all. The focus ring is the single exception, and it only
+   ever appears for a reader arriving by keyboard — a mouse visitor sees an
+   empty black screen and nothing else. */

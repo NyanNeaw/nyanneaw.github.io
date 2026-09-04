@@ -1,0 +1,11 @@
+# Static-host history fallback for the client routes.
+#
+# LARGELY REDUNDANT NOW, AND KEPT ANYWAY. `prerender.mjs` writes a real
+# about/index.html, certificates/index.html and contact/index.html at build
+# time, and a real file wins over a rewrite on every host that reads this,
+# so these three rules should never fire. They stay as the answer for a host
+# that serves this file but not directory indexes — the one arrangement
+# where /about would still miss.
+/about        /index.html   200
+/certificates /index.html   200
+/contact      /index.html   200

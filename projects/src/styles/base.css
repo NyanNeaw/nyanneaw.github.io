@@ -1,0 +1,222 @@
+/* ---------------------------------------------------------------------
+   Base - reset, ground, shared primitives
+   --------------------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+html {
+  background: var(--ink);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--sans);
+  font-size: var(--t-caption);
+  font-weight: 400;
+  line-height: 1.35;
+  overflow: hidden; /* the stage owns scrolling */
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+  font-weight: inherit;
+}
+
+/* --- shared primitives ------------------------------------------------ */
+
+/* every persistent piece of interface uses exactly this label */
+.label {
+  font-family: var(--sans);
+  font-size: var(--t-micro);
+  font-weight: 500;
+  letter-spacing: var(--track-wide);
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.label--dim {
+  color: var(--paper-dim);
+}
+
+.rule {
+  height: var(--hair);
+  background: var(--paper-faint);
+  border: 0;
+  margin: 0;
+}
+
+/* underline that belongs to the link rather than being drawn by the browser */
+.u {
+  position: relative;
+}
+
+.u::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.35em;
+  height: var(--hair);
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+.u[aria-current='true']::after,
+.u:hover::after,
+.u:focus-visible::after {
+  transform: scaleX(1);
+}
+
+/* --- focus ------------------------------------------------------------ */
+
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: var(--hair) solid var(--paper);
+  outline-offset: 4px;
+}
+
+/* --- accessibility helpers -------------------------------------------- */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  padding: 0.9em 1.2em;
+  background: var(--paper);
+  color: var(--ink);
+  transform: translateY(-120%);
+}
+
+.skip:focus-visible {
+  transform: translateY(0);
+}
+
+/* --- no-script fallback ----------------------------------------------- */
+
+.fallback {
+  padding: var(--margin-y) var(--margin-x);
+  max-width: 62ch;
+}
+
+.fallback__title {
+  font-family: var(--serif);
+  font-size: var(--t-display);
+  letter-spacing: -0.045em;
+  line-height: 0.95;
+}
+
+.fallback__note {
+  margin: 1.4em 0;
+  color: var(--paper-dim);
+}
+
+.fallback__list {
+  margin: 2em 0;
+  padding-left: 1.4em;
+  font-size: var(--t-caption);
+  line-height: 2.1;
+}
+
+.fallback a {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+
+/* ---------------------------------------------------------------------
+   Arrival.
+
+   Only painted when `is-arriving` is on the root, which the inline script
+   in the head sets when the reader came from elsewhere on this origin. It
+   catches the white frame the portfolio leaves on its way out, and gets out
+   of the way — `pointer-events: none` throughout, and `display: none` once
+   the animation has finished so it is not a layer the compositor carries
+   for the rest of the session.
+   --------------------------------------------------------------------- */
+
+.arrival {
+  display: none;
+}
+
+.is-arriving .arrival {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+  background: radial-gradient(
+    120% 90% at 50% 50%,
+    rgba(255, 255, 255, 0.92),
+    rgba(255, 255, 255, 0.6) 45%,
+    rgba(255, 255, 255, 0.18) 100%
+  );
+  animation: arrival-fade 620ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes arrival-fade {
+  0%   { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-arriving .arrival { display: none; }
+}

@@ -1,0 +1,410 @@
+/* ---------------------------------------------------------------------
+   Overlay - the two things that sit above the gallery.
+
+   PREVIEW  the cursor card in the Full index. Decoration: pointer
+            transparent, aria-hidden, gone on devices without a cursor.
+
+   DETAIL   a project opened. The palette inverts here - the gallery is
+            paper on ink, a project is ink on paper - which is the entire
+            art direction of the view and costs only the two colours that
+            were already in tokens.css.
+   --------------------------------------------------------------------- */
+
+/* =====================================================================
+   PREVIEW
+   ===================================================================== */
+
+.preview {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 40;
+  width: clamp(210px, 20vw, 310px);
+  pointer-events: none;
+  /* the follower writes these every frame; nothing else touches them */
+  transform: translate3d(var(--fx, -400px), var(--fy, -400px), 0);
+  will-change: transform;
+}
+
+.preview__card {
+  display: block;
+  position: relative;
+  transform: translate(-50%, -50%) scale(0.9);
+  opacity: 0;
+  transition:
+    opacity var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
+}
+
+.preview.is-shown .preview__card {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.preview__frame {
+  display: block;
+  aspect-ratio: var(--ar, 1.5);
+  overflow: hidden;
+  background: #101013;
+}
+
+.preview__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* held back so the name stays the thing you read first */
+  opacity: 0.58;
+}
+
+.preview__title {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 0 0.8em;
+  font-family: var(--sans);
+  font-size: var(--t-title);
+  font-weight: 500;
+  letter-spacing: var(--track-tight);
+  line-height: 1.1;
+  text-align: center;
+  color: var(--paper);
+}
+
+/* a finger has no hover, so there is nothing for this to follow */
+@media (hover: none), (pointer: coarse) {
+  .preview {
+    display: none;
+  }
+}
+
+/* =====================================================================
+   DETAIL
+   ===================================================================== */
+
+.detail {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+}
+
+.detail[hidden] {
+  display: none;
+}
+
+.detail__scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 8, 10, 0.66);
+  opacity: 0;
+  transition: opacity var(--dur) var(--ease);
+}
+
+.detail.is-open .detail__scrim {
+  opacity: 1;
+}
+
+.detail__panel {
+  position: absolute;
+  inset: clamp(10px, 2.2vw, 38px);
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.3fr);
+  gap: clamp(22px, 4.6vw, 84px);
+  padding: clamp(22px, 3.4vw, 58px);
+  border-radius: clamp(12px, 1.5vw, 24px);
+
+  background: var(--paper);
+  color: var(--ink);
+
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+
+  opacity: 0;
+  transform: translateY(16px) scale(0.985);
+  transition:
+    opacity var(--dur) var(--ease),
+    transform var(--dur) var(--ease);
+}
+
+.detail__panel::-webkit-scrollbar {
+  display: none;
+}
+
+.detail.is-open .detail__panel {
+  opacity: 1;
+  transform: none;
+}
+
+/* the record stays put while the work scrolls past it */
+.detail__side {
+  position: sticky;
+  top: 0;
+  align-self: start;
+}
+
+.detail__title {
+  font-family: var(--serif);
+  font-size: var(--t-index);
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+
+.detail__desc {
+  margin-top: 1.3em;
+  max-width: 32ch;
+  font-size: var(--t-caption);
+  line-height: 1.55;
+  color: var(--ink-dim);
+}
+
+/* --- the record ------------------------------------------------------- */
+
+.detail__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55em;
+  margin-top: 2.1em;
+}
+
+.pill {
+  padding: 0.72em 1.05em 0.62em;
+  border: var(--hair) solid var(--ink-faint);
+  border-radius: 999px;
+
+  font-family: var(--sans);
+  font-size: var(--t-micro);
+  font-weight: 500;
+  letter-spacing: var(--track-wide);
+  text-transform: uppercase;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.pill[hidden] {
+  display: none;
+}
+
+.pill--award {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--paper);
+}
+
+.detail__open {
+  display: grid;
+  place-items: center;
+  /* sized in px, not em: at the 9px label size an em-sized control lands
+     around 26px, well under the 44px minimum for a tap target */
+  width: 46px;
+  height: 46px;
+  margin-right: 0.15em;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+.detail__open::before {
+  content: '\2197';
+  font-size: 17px;
+  line-height: 1;
+}
+
+.detail__open:hover,
+.detail__open:focus-visible {
+  transform: translate(1px, -1px);
+}
+
+/* --- reading position ------------------------------------------------- */
+
+.detail__foot {
+  margin-top: 2.6em;
+}
+
+.detail__ring {
+  display: block;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: conic-gradient(
+    var(--ink) calc(var(--read, 0) * 360deg),
+    var(--ink-faint) 0
+  );
+  -webkit-mask: radial-gradient(circle, transparent 54%, #000 56%);
+  mask: radial-gradient(circle, transparent 54%, #000 56%);
+}
+
+/* --- the media stack -------------------------------------------------- */
+
+.detail__plates {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(16px, 2.4vw, 40px);
+}
+
+.shot {
+  margin: 0;
+  aspect-ratio: var(--ar, 1.6);
+  overflow: hidden;
+  border-radius: 3px;
+  background: #dcd8d0;
+}
+
+.shot__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--focus, 50% 50%);
+  transform: scale(var(--zoom, 1));
+}
+
+/* A SHOT THAT IS ITS OWN SHAPE, not a crop of something else.
+
+   `.shot` forces `aspect-ratio` because the plates it was built for are
+   crops of one artwork and the crop's ratio is the art direction. A project
+   with real separate screenshots has nothing to reconcile — a portrait phone
+   screen and a landscape window are simply different pictures — so this
+   drops the forced box and lets each image size itself. Cover has nothing
+   left to crop once the box matches the image, which is the point. */
+.shot--own {
+  aspect-ratio: auto;
+}
+
+.shot--own .shot__img {
+  height: auto;
+  object-fit: contain;
+}
+
+/* --- close ------------------------------------------------------------ */
+
+.detail__close {
+  position: absolute;
+  top: calc(clamp(10px, 2.2vw, 38px) + clamp(14px, 1.6vw, 22px));
+  right: calc(clamp(10px, 2.2vw, 38px) + clamp(14px, 1.6vw, 22px));
+  z-index: 2;
+
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+
+  opacity: 0;
+  transform: scale(0.8);
+  transition:
+    opacity var(--dur) var(--ease),
+    transform var(--dur) var(--ease);
+}
+
+.detail.is-open .detail__close {
+  opacity: 1;
+  transform: none;
+}
+
+.detail__close::before {
+  content: '\00d7';
+  font-size: 25px;
+  line-height: 1;
+}
+
+/* =====================================================================
+   MOBILE - the two columns become one, and the record leads
+   ===================================================================== */
+
+@media (max-width: 900px) {
+  .detail__panel {
+    grid-template-columns: 1fr;
+    gap: clamp(20px, 7vw, 40px);
+    inset: 8px;
+    padding: clamp(20px, 6vw, 34px);
+  }
+
+  /* nothing to stay put beside on one column */
+  .detail__side {
+    position: static;
+  }
+
+  .detail__close {
+    top: 18px;
+    right: 18px;
+    width: 44px;
+    height: 44px;
+  }
+
+  .detail__title {
+    max-width: 9ch;
+  }
+}
+
+/* =====================================================================
+   THE LENS SHADE
+
+   A soft dark disc under the pointer, deepest at its centre. It is not a
+   cursor and not a spotlight - it is the shadow the lens casts through its
+   own middle, and its only job is to make the deformation underneath it
+   legible. Pointer-transparent, aria-hidden, and absent
+   wherever the lens itself is.
+   ===================================================================== */
+
+.lens {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 8;
+
+  width: 156px;
+  height: 156px;
+  margin: -78px 0 0 -78px;
+  border-radius: 50%;
+
+  /* darkest under the pointer and fading outward - the shadow the lens
+     casts through its own middle, not a ring around its rim */
+  background: radial-gradient(
+    circle closest-side,
+    rgba(8, 8, 10, 0.34) 0%,
+    rgba(8, 8, 10, 0.24) 26%,
+    rgba(8, 8, 10, 0.1) 55%,
+    rgba(8, 8, 10, 0) 82%
+  );
+
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(var(--cx, -600px), var(--cy, -600px), 0);
+  will-change: transform, opacity;
+}
+
+/* a finger has no pointer to shade, and reduced motion did not ask for one */
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .lens {
+    display: none;
+  }
+}
+
+/* =====================================================================
+   THE VIGNETTE
+
+   The composition is being looked at through something, and this is that
+   thing's edge. It sits above the scene and below the interface, so the
+   corners of the arc and the far ends of the ground fall off into the
+   ground colour instead of running into the window's corners.
+   ===================================================================== */
+
+.vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+
+  background:
+    radial-gradient(
+      ellipse 78% 72% at 50% 48%,
+      rgba(8, 8, 10, 0) 42%,
+      rgba(8, 8, 10, 0.42) 78%,
+      rgba(8, 8, 10, 0.82) 100%
+    );
+}

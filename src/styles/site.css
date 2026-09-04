@@ -1,0 +1,1153 @@
+/* ---------------------------------------------------------------------
+   The site under the intro.
+
+   Extends the intro's tokens rather than introducing a second language:
+   same ground, same off-white, same hairline, same one red. One theme for
+   the whole thing, dark, locked.
+
+   SHAPE RULE, documented once and followed everywhere: interactive pills
+   (buttons, filter chips) carry `--radius-btn`. Every container, every
+   frame and every piece of media is sharp. There is no third case.
+   --------------------------------------------------------------------- */
+
+@property --drift {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+.site {
+  position: relative;
+  min-height: 100%;
+  background: var(--bg);
+  transform-origin: 50% 50%;
+}
+
+/* The camera. Nothing styles it and nothing lays out inside it — its only
+   job is to be the one element FX may put a transform on, so a shake can
+   never collide with the intro's exit zoom on `.site` above it or with the
+   paint group on `.site__field` below. At rest it carries no transform at
+   all, which is what keeps `position: fixed` descendants positioned against
+   the viewport rather than against the camera. */
+.site__cam {
+  position: relative;
+}
+
+.site__field {
+  position: relative;
+  min-height: 100%;
+  background: var(--bg);
+  isolation: isolate;
+  /* `clip`, not `hidden`, and the difference is the whole reason the bar
+     above can stick. `overflow: hidden` makes this element a scroll
+     container, and a sticky child sticks inside its own scroll container —
+     which never scrolls, so the bar would simply travel away with the page.
+     `overflow-x: clip` clips without becoming scrollable, so the sweep is
+     still contained and the nearest scrollport is still the viewport. */
+  overflow-x: clip;
+}
+
+.site__glow {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  width: 620px;
+  height: 620px;
+  margin: -310px 0 0 -310px;
+  transform: translate3d(var(--fx, -50vw), var(--fy, -50vh), 0);
+  background: radial-gradient(
+    closest-side,
+    rgba(242, 242, 240, 0.075),
+    rgba(242, 242, 240, 0.03) 40%,
+    rgba(242, 242, 240, 0) 72%
+  );
+  pointer-events: none;
+  opacity: var(--fo, 0);
+  transition: opacity 300ms var(--ease-out);
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce), (hover: none) {
+  .site__glow { display: none; }
+}
+
+/* --- navigation ------------------------------------------------------- */
+
+/* Sticky, and not for fashion.
+
+   The hairline meter under this bar reports how far down the page you are.
+   A progress meter that scrolls out of the frame at the moment it starts
+   having something to say is not a meter, it is a decoration that was
+   briefly accurate — so the bar it lives on stays.
+
+   It also means every route, and the way back to any of them, is one click
+   away from anywhere in a long page instead of one scroll-to-top away. */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--bg);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(16px, 3vw, 48px);
+  height: 64px;
+  padding: 0 var(--margin-x);
+  /* Opaque, and it has to be.
+
+     This bar used to scroll away, so a translucent ground with a 14px
+     backdrop blur cost nothing most of the time. Sticky, it is composited
+     over moving content on every frame of every scroll, which is the most
+     expensive place on a page to put a backdrop filter. The ground is
+     near-black and the blur was doing almost no visible work at 82%
+     opacity, so the bar simply sits on the same ground the page does. */
+  border-bottom: var(--hair) solid var(--line);
+}
+
+.nav__mark {
+  color: var(--fg);
+  white-space: nowrap;
+}
+
+.nav__links {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2vw, 34px);
+  /* one line at desktop, and it scrolls rather than wraps when it cannot */
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.nav__links::-webkit-scrollbar { display: none; }
+
+.nav__link {
+  position: relative;
+  padding: 6px 0;
+  color: var(--fg-dim);
+  white-space: nowrap;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.nav__link:hover,
+.nav__link:focus-visible {
+  color: var(--fg);
+}
+
+.nav__link[aria-current='page'] {
+  color: var(--fg);
+}
+
+.nav__link[aria-current='page']::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--accent-lit);
+}
+
+/* --- shared ----------------------------------------------------------- */
+
+.site__main {
+  position: relative;
+  z-index: 1;
+  padding: clamp(48px, 8vh, 104px) var(--margin-x) clamp(72px, 12vh, 160px);
+}
+
+.sec__title {
+  font-size: clamp(38px, 6vw, 92px);
+  font-weight: 700;
+  letter-spacing: var(--track-name);
+  text-transform: uppercase;
+  line-height: 0.92;
+}
+
+.site__foot {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: clamp(20px, 3vw, 34px) var(--margin-x);
+  border-top: var(--hair) solid var(--line);
+}
+
+.site__footLink {
+  color: var(--fg-dim);
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.site__footLink:hover { color: var(--fg); }
+
+/* --- buttons ---------------------------------------------------------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.1em;
+  padding: 1.25em 2.3em;
+  border: var(--hair) solid var(--line);
+  border-radius: var(--radius-btn);
+  color: var(--fg);
+  white-space: nowrap;
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.btn:hover,
+.btn:focus-visible {
+  border-color: var(--accent-lit);
+}
+
+/* physical push, not a colour change */
+.btn:active { transform: scale(0.985); }
+
+.btn--primary {
+  border-color: var(--fg-dim);
+}
+
+.btn__arrow {
+  display: block;
+  width: clamp(24px, 2.4vw, 40px);
+  height: var(--hair);
+  background: currentColor;
+  transform-origin: left center;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.btn:hover .btn__arrow,
+.btn:focus-visible .btn__arrow {
+  transform: scaleX(1.3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn:active { transform: none; }
+  .btn:hover .btn__arrow { transform: none; }
+}
+
+/* --- home ------------------------------------------------------------- */
+/* Asymmetric split. Neither column is the obvious one. */
+
+.home {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(32px, 6vw, 96px);
+  align-items: center;
+  min-height: calc(100dvh - 64px - clamp(120px, 20vh, 264px));
+}
+
+.home__title {
+  font-size: var(--t-home);
+  font-weight: 700;
+  letter-spacing: var(--track-name);
+  text-transform: uppercase;
+  line-height: 0.88;
+  transform: translate3d(var(--hx, 0px), var(--hy, 0px), 0) scale(var(--hs, 1));
+  transform-origin: left center;
+}
+
+/* Two paragraphs now, and the second is an instruction rather than a
+   statement — so it comes up out of the dim the first one sits in. */
+.home__tag + .home__tag {
+  margin-top: 0.9em;
+  color: var(--fg);
+}
+
+/* the Tab key, set as a key. Same shape the pause trigger uses, so the
+   thing named here and the thing in the corner read as one instruction. */
+.home__key {
+  /* the comma that follows sits against the KEY, not against the key's
+     right padding, or it reads as "Tab , or poke" */
+  margin-right: -0.12em;
+  padding: 0.15em 0.45em;
+  border: var(--hair) solid var(--line);
+  border-radius: 3px;
+  font: inherit;
+  font-size: 0.85em;
+  color: var(--fg);
+}
+
+/* TWO OPENINGS FOR ONE SENTENCE, AND ONLY EVER ONE OF THEM SHOWING.
+
+   `pause.css` already hides its own Tab hint under 640px, on the grounds
+   that advertising a key a phone does not have is a lie. The same is true
+   here — but hiding just the `<kbd>` would leave "Press , or poke Menu",
+   so the whole clause swaps instead:
+
+     wide    Press [Tab], or poke Menu up in the corner, and go look…
+     narrow  Poke Menu up in the corner, and go look…
+
+   Both are complete sentences. Neither mentions a key that is not there. */
+.home__ontouch { display: none; }
+
+@media (max-width: 640px) {
+  .home__onkeys { display: none; }
+  .home__ontouch { display: inline; }
+}
+
+.home__tag {
+  max-width: 34ch;
+  margin-top: 1.5em;
+  font-size: var(--t-body);
+  line-height: 1.5;
+  color: var(--fg-dim);
+}
+
+.home__cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: clamp(28px, 4vw, 52px);
+}
+
+/* the photograph */
+
+.home__frame {
+  position: relative;
+  perspective: 1200px;
+  padding: clamp(10px, 1.4vw, 22px);
+}
+
+.home__photo {
+  position: relative;
+  overflow: hidden;
+  transform:
+    translate3d(var(--hx, 0px), var(--hy, 0px), 0)
+    rotateY(var(--hr, 0deg))
+    scale(calc(var(--hs, 1) + var(--drift) * 0.014));
+  transition: none;
+  will-change: transform;
+}
+
+.home__photo img,
+.home__photo video {
+  display: block;
+  width: 100%;
+  /* the hero has to fit the viewport, so the portrait is cropped rather
+     than allowed to set the height of the section */
+  height: min(62dvh, 70vw);
+  object-fit: cover;
+  /* the ground bleeds into it so it sits in the page rather than on it */
+  filter: grayscale(1) contrast(1.06) brightness(0.86);
+  transition: filter var(--dur) var(--ease-out);
+}
+
+.home__frame:hover .home__photo img,
+.home__frame:hover .home__photo video {
+  filter: grayscale(0.55) contrast(1.02) brightness(0.96);
+}
+
+/* THE CURTAIN IS THE PAGE, AND `lighten` IS WHAT MAKES THAT TRUE.
+
+   The clip is a black frame with the shot torn open in the middle of it.
+   Sat in the page as ordinary video it read as a RECTANGLE, because its
+   black is #000 and the ground is #0a0a0a — ten levels apart, invisible in
+   isolation and perfectly obvious as an edge two hundred pixels long.
+
+   `mix-blend-mode: lighten` takes the per-channel maximum of the video and
+   what is under it. Every pixel of curtain is darker than the ground, so
+   every pixel of curtain becomes the ground — not approximately, exactly —
+   and the only thing that survives is the part brighter than the page,
+   which is the shot. The tear has no edges to give it away because there is
+   no box any more, only the part that is lit.
+
+   The parent carries the ground colour because a blend composites against
+   the backdrop inside its own stacking context, and `.home__photo` makes
+   one with its transform. Without a background there it would be blending
+   against nothing and the mode would be a no-op. */
+.home__photo {
+  background: var(--bg);
+}
+
+.home__photo video {
+  mix-blend-mode: lighten;
+}
+
+.home__frame .tick { position: absolute; }
+.home__frame .tick--tl { top: 0; left: 0; }
+.home__frame .tick--br { bottom: 0; right: 0; }
+
+/* --- about ------------------------------------------------------------ */
+/* Vertical stack, three skill clusters, then a rail. Three different
+   shapes in one section, none of them a bulleted list. */
+
+.about__head { max-width: 62ch; }
+
+/* Several paragraphs now, not one. The first is three words long and is
+   the headline of the whole page, so it keeps the full measure and the
+   full brightness; the rest settle back into body copy. */
+.about__story {
+  max-width: 62ch;
+  margin-top: 1.4em;
+  font-size: var(--t-body);
+  line-height: 1.6;
+  color: var(--fg-dim);
+}
+
+.about__story:first-of-type {
+  margin-top: 1em;
+  color: var(--fg);
+}
+
+.about__story + .about__story { margin-top: 1em; }
+
+/* Two blocks, not three: the copy is a list of skills and a paragraph
+   about what gets made, and the third column was an invented grouping. The
+   list is the wider of the two because it carries ten items in two columns
+   and the prose is a short measure by choice. */
+.about__skills {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(24px, 5vw, 80px);
+  margin-top: clamp(48px, 8vh, 104px);
+  padding-top: clamp(24px, 4vh, 48px);
+  border-top: var(--hair) solid var(--line);
+}
+
+.cluster__name { color: var(--accent-lit); }
+
+.cluster__list {
+  list-style: none;
+  margin-top: 1.2em;
+  font-size: var(--t-caption);
+  line-height: 2;
+  color: var(--fg);
+}
+
+/* ten items is five rows in two columns and ten rows in one. `columns` and
+   not a grid: the items are different lengths and a grid would set every
+   column to the widest of them. */
+.cluster__list--two {
+  columns: 2;
+  column-gap: clamp(16px, 2.5vw, 40px);
+}
+
+.cluster__list--two li { break-inside: avoid; }
+
+.cluster__prose {
+  max-width: 42ch;
+  margin-top: 1.2em;
+  font-size: var(--t-caption);
+  line-height: 1.65;
+  color: var(--fg-dim);
+}
+
+.cluster__prose + .cluster__prose { margin-top: 0.9em; }
+
+/* --- the desk --------------------------------------------------------- */
+/* An object, and a band that is the mirror of the homepage's: the media is
+   on the LEFT here and the type on the right, so the two split layouts on
+   this site are not the same layout twice. */
+
+.desk {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(24px, 5vw, 72px);
+  margin-top: clamp(56px, 9vh, 120px);
+  padding-top: clamp(24px, 4vh, 48px);
+  border-top: var(--hair) solid var(--line);
+}
+
+.desk__stage {
+  position: relative;
+  aspect-ratio: 1;
+  max-width: 420px;
+  /* the ground she is standing on: no plinth, just the light pooling under
+     her, so she sits in the page instead of on a card */
+  background: radial-gradient(
+    58% 42% at 50% 78%,
+    rgba(242, 242, 240, 0.05),
+    rgba(242, 242, 240, 0) 72%
+  );
+}
+
+.desk__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  opacity: 0;
+  transition: opacity 700ms var(--ease-out);
+  /* vertical scrolling still belongs to the page — only sideways drag is
+     hers, or she becomes a 420px hole the reader cannot scroll past */
+  touch-action: pan-y;
+}
+
+.desk[data-ready] .desk__canvas { opacity: 1; }
+
+.desk__canvas.is-held { cursor: grabbing; }
+
+.desk__canvas:focus-visible {
+  outline: var(--hair) solid var(--fg);
+  outline-offset: 6px;
+}
+
+.desk__title {
+  font-size: clamp(18px, 1.7vw, 28px);
+  font-weight: 700;
+  letter-spacing: var(--track-name);
+}
+
+.desk__body {
+  max-width: 44ch;
+  margin-top: 0.7em;
+  font-size: var(--t-caption);
+  line-height: 1.55;
+  color: var(--fg-dim);
+}
+
+.desk__credit {
+  margin-top: 1.8em;
+  line-height: 1.9;
+}
+
+.desk__credit a {
+  color: var(--fg-dim);
+  border-bottom: var(--hair) solid var(--line);
+  transition: color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+
+.desk__credit a:hover,
+.desk__credit a:focus-visible {
+  color: var(--fg);
+  border-color: var(--accent-lit);
+}
+
+/* the rail: one vertical hairline, no border under every row */
+.rail {
+  list-style: none;
+  margin-top: clamp(56px, 9vh, 120px);
+  padding-left: clamp(20px, 4vw, 56px);
+  border-left: var(--hair) solid var(--line);
+}
+
+.rail__row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.22fr) minmax(0, 1fr);
+  gap: clamp(16px, 3vw, 48px);
+  padding: clamp(20px, 3vh, 36px) 0;
+}
+
+/* the year is the anchor, and it sits on the rail */
+.rail__row::before {
+  content: '';
+  position: absolute;
+  left: calc(clamp(20px, 4vw, 56px) * -1 - var(--hair));
+  top: calc(clamp(20px, 3vh, 36px) + 0.55em);
+  width: clamp(12px, 1.6vw, 22px);
+  height: var(--hair);
+  background: var(--line);
+}
+
+/* the recency marker moved to the year in interaction.css, so that red on
+   this rail means exactly one thing: the row under the cursor */
+
+.rail__year { color: var(--fg-dim); }
+
+.rail__title {
+  font-size: clamp(18px, 1.7vw, 28px);
+  font-weight: 700;
+  letter-spacing: var(--track-name);
+}
+
+.rail__body {
+  max-width: 56ch;
+  margin-top: 0.5em;
+  font-size: var(--t-caption);
+  line-height: 1.55;
+  color: var(--fg-dim);
+}
+
+.rail__body + .rail__body { margin-top: 0.85em; }
+
+/* A LINE OF THOUGHT, NOT A CITATION.
+
+   Two entries turn on a question the writer asked themselves, and both are
+   the moment the entry exists. They are set brighter than the prose around
+   them and hung off a rule, so the eye lands on them on the way past —
+   which is the job a pull quote does, and this is one. */
+.rail__quote {
+  max-width: 48ch;
+  margin-top: 0.9em;
+  padding-left: 1em;
+  border-left: 2px solid var(--accent-lit);
+  font-size: var(--t-caption);
+  font-style: italic;
+  line-height: 1.5;
+  color: var(--fg);
+}
+
+.rail__quote + .rail__body { margin-top: 0.9em; }
+
+/* Four one-line beats that only work stacked — read as a list, written as
+   a rhythm. No bullets: the punctuation is already doing that work. */
+.rail__beats {
+  list-style: none;
+  max-width: 56ch;
+  margin-top: 0.8em;
+  font-size: var(--t-caption);
+  line-height: 1.75;
+  color: var(--fg);
+}
+
+.rail__beats li { padding-left: 0; }
+
+.rail__beats + .rail__body { margin-top: 0.9em; }
+
+/* --- the knife -------------------------------------------------------- */
+
+/* Emoji at type size, sitting on nothing. It is a button because it does
+   something and has to be reachable by keyboard; it is styled like a loose
+   object on the desk because that is what it is pretending to be. */
+.desk__knife {
+  display: inline-grid;
+  place-items: center;
+  margin-top: 1.1em;
+  padding: 0.35em 0.5em;
+  border: 0;
+  background: none;
+  font-size: clamp(26px, 2.4vw, 38px);
+  line-height: 1;
+  cursor: grab;
+  /* it gets picked up and carried, so it must not be under anything */
+  position: relative;
+  z-index: 3;
+  transform: translate(var(--kx, 0px), var(--ky, 0px)) rotate(var(--kr, -12deg));
+  transition: transform var(--dur-fast) var(--ease-out);
+  touch-action: none;
+}
+
+.desk__knife:focus-visible {
+  outline: var(--hair) solid var(--fg);
+  outline-offset: 4px;
+}
+
+.desk__knife:hover { --kr: -4deg; }
+
+/* while it is being carried there is no transition, or it would lag a
+   frame behind the pointer the whole way across the page */
+.desk__knife.is-held {
+  cursor: grabbing;
+  --kr: 8deg;
+  transition: none;
+}
+
+/* the landing: one quick jab, then back. Re-triggered from script by
+   removing and re-adding the class — see `stab()`. */
+.desk__knife.is-struck {
+  animation: knife-jab 340ms var(--ease-out);
+}
+
+@keyframes knife-jab {
+  0%   { transform: rotate(-12deg) translate(0, 0); }
+  30%  { transform: rotate(26deg) translate(6px, -10px); }
+  100% { transform: rotate(-12deg) translate(0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desk__knife,
+  .desk__knife.is-struck { animation: none; transition: none; }
+}
+
+/* --- certificates ----------------------------------------------------- */
+
+/* uneven on purpose: cells take their own span, so a portrait scan sits
+   tall beside a landscape one and the wall is not a table */
+.certs__grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(14px, 2vw, 28px);
+  margin-top: clamp(32px, 5vw, 56px);
+}
+
+.certs__cell:nth-child(6n + 1) { grid-column: span 4; --ar: 16 / 9; }
+.certs__cell:nth-child(6n + 2) { grid-column: span 2; --ar: 4 / 5; }
+.certs__cell:nth-child(6n + 3) { grid-column: span 2; --ar: 4 / 5; }
+.certs__cell:nth-child(6n + 4) { grid-column: span 4; --ar: 16 / 9; }
+.certs__cell:nth-child(6n + 5) { grid-column: span 3; --ar: 3 / 2; }
+.certs__cell:nth-child(6n + 6) { grid-column: span 3; --ar: 3 / 2; }
+
+/* THE 6n PATTERN ASSUMES SIX. THERE ARE THREE.
+
+   Applied as-is, the third card was the only thing on its row — a 2-of-6
+   span with four columns of dead air beside it — and its box (4/5,
+   portrait) was fighting the image inside it (1523x1075, landscape), which
+   `object-fit: cover` resolved by throwing away most of the width. What
+   was left was an unreadable vertical sliver of a certificate.
+
+   `:nth-child(N):nth-last-child(3-N+1)` is "the Nth cell, given that there
+   are exactly three" — it only matches this count, so the 6n rules above
+   stay correct if a fourth real certificate ever brings this back toward
+   six. Three equal spans of 2 fill one row exactly, and each `--ar` is the
+   certificate's OWN aspect (measured off the files, not guessed), so cover
+   is trimming a few percent to square off a ratio rather than discarding
+   most of the frame. Landscape / portrait / landscape sitting at equal
+   width is the "portrait sits tall beside a landscape one" this file
+   already describes — it just needed the numbers to be real. */
+.certs__cell:nth-child(1):nth-last-child(3) { grid-column: span 2; --ar: 3 / 2; }
+.certs__cell:nth-child(2):nth-last-child(2) { grid-column: span 2; --ar: 5 / 7; }
+.certs__cell:nth-child(3):nth-last-child(1) { grid-column: span 2; --ar: 3 / 2; }
+
+.card {
+  display: block;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  border: var(--hair) solid var(--line);
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+
+.card:hover,
+.card:focus-visible { border-color: var(--accent-lit); }
+
+/* The frame owns the aspect and the clip. The picture inside it is scaled
+   past the edges so the cursor counter-slide and the scroll parallax have
+   somewhere to travel, and this is the box that stops it travelling over
+   the caption underneath. */
+.card__frame {
+  display: block;
+  overflow: hidden;
+  aspect-ratio: var(--ar, 4 / 3);
+}
+
+.card__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1) brightness(0.82);
+  transition: filter var(--dur) var(--ease-out);
+}
+
+.card:hover .card__img { filter: grayscale(0) brightness(1); }
+
+.card__meta {
+  display: block;
+  padding: clamp(12px, 1.4vw, 20px);
+}
+
+.card__title {
+  display: block;
+  font-size: var(--t-caption);
+  color: var(--fg);
+}
+
+.card__sub {
+  display: block;
+  margin-top: 0.6em;
+}
+
+/* --- the detail viewer -------------------------------------------------
+   THE SAME ONE. Not "in the same spirit as" — the projects gallery's own
+   `.detail` popup, reproduced here property for property out of
+   `projects/src/styles/overlay.css`: the inverted paper-on-ink palette (the
+   gallery is paper on ink and its popup flips to ink on paper; this page is
+   already dark, so the flip lands in the same place), the sticky record
+   beside a scrolling stack, the pill row, the circular arrow-out link, the
+   reading-progress ring, the enter and exit transition, the 900px collapse.
+
+   Two codebases — React here, vanilla ES modules there — cannot share a
+   stylesheet, so this is a second copy. Kept honest by transcribing the
+   values rather than re-eyeballing them, which also means it is now a
+   thing that can go stale: change the gallery's popup and this does not
+   follow until someone reads that file again.
+
+   The tokens below are scoped to `.viewer` and must not leak past it —
+   `--v-accent` is the gallery's signal orange, not this site's red. */
+.viewer {
+  --v-ink: #08080a;
+  --v-paper: #efece4;
+  --v-ink-dim: #5b5b61;
+  --v-ink-faint: #d7d3ca;
+  --v-accent: #c2410c;
+  --v-serif: 'Times New Roman', Times, Georgia, serif;
+  /* the gallery's own durations rather than this site's faster ones */
+  --v-dur: 620ms;
+  --v-dur-fast: 220ms;
+
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viewer {
+    --v-dur: 1ms;
+    --v-dur-fast: 1ms;
+  }
+}
+
+.viewer__scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 8, 10, 0.66);
+  opacity: 0;
+  transition: opacity var(--v-dur) var(--ease-out);
+}
+
+.viewer.is-open .viewer__scrim { opacity: 1; }
+
+.viewer__panel {
+  position: absolute;
+  inset: clamp(10px, 2.2vw, 38px);
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.3fr);
+  gap: clamp(22px, 4.6vw, 84px);
+  padding: clamp(22px, 3.4vw, 58px);
+  border-radius: clamp(12px, 1.5vw, 24px);
+
+  background: var(--v-paper);
+  color: var(--v-ink);
+
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+
+  opacity: 0;
+  transform: translateY(16px) scale(0.985);
+  transition:
+    opacity var(--v-dur) var(--ease-out),
+    transform var(--v-dur) var(--ease-out);
+}
+
+.viewer__panel::-webkit-scrollbar { display: none; }
+
+.viewer.is-open .viewer__panel {
+  opacity: 1;
+  transform: none;
+}
+
+/* the record stays put while the stack scrolls past it */
+.viewer__side {
+  position: sticky;
+  top: 0;
+  align-self: start;
+}
+
+.viewer__title {
+  font-family: var(--v-serif);
+  font-size: clamp(34px, 4.6vw, 68px);
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+
+.viewer__note {
+  margin-top: 1.3em;
+  max-width: 32ch;
+  font-size: var(--t-caption);
+  line-height: 1.55;
+  color: var(--v-ink-dim);
+}
+
+.viewer__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55em;
+  margin-top: 2.1em;
+}
+
+.viewer__pill {
+  padding: 0.72em 1.05em 0.62em;
+  border: var(--hair) solid var(--v-ink-faint);
+  border-radius: 999px;
+
+  font-family: var(--sans);
+  font-size: var(--t-micro);
+  font-weight: 500;
+  letter-spacing: var(--track-wide);
+  text-transform: uppercase;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* One filled pill, doing the job `.pill--award` does over there: the single
+   fact in the row that earns a colour instead of an outline. On a project
+   that is the award; on a certificate the award IS the title, so it falls
+   to the year. */
+.viewer__pill--year {
+  border-color: transparent;
+  background: var(--v-accent);
+  color: var(--v-paper);
+}
+
+/* The circular arrow-out. `.detail__open` points at the full artwork; this
+   points at the issuer's verification page, and is simply absent when there
+   is none — the same silence `.pill--award` keeps on a project without one,
+   rather than a line of text apologising for it. */
+.viewer__open {
+  display: grid;
+  place-items: center;
+  /* px and not em: at the label size an em-sized control lands near 26px,
+     well under the 44px a finger needs */
+  width: 46px;
+  height: 46px;
+  margin-right: 0.15em;
+  border-radius: 50%;
+  background: var(--v-ink);
+  color: var(--v-paper);
+  transition: transform var(--v-dur-fast) var(--ease-out);
+}
+
+.viewer__open::before {
+  content: '\2197';
+  font-size: 17px;
+  line-height: 1;
+}
+
+.viewer__open:hover,
+.viewer__open:focus-visible { transform: translate(1px, -1px); }
+
+.viewer__foot { margin-top: 2.6em; }
+
+.viewer__ring {
+  display: block;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: conic-gradient(
+    var(--v-ink) calc(var(--read, 0) * 360deg),
+    var(--v-ink-faint) 0
+  );
+  -webkit-mask: radial-gradient(circle, transparent 54%, #000 56%);
+  mask: radial-gradient(circle, transparent 54%, #000 56%);
+}
+
+/* THE STACK.
+
+   Over there one artwork is re-cropped into several plates and the panel
+   scrolls through them — no arrows, no dots, the panel's own scrollbar is
+   the navigation. Same mechanism, different contents: a certificate, then
+   the photographs of the day it was given.
+
+   `.shot` forces every plate to a fixed `--ar` because every plate there is
+   a crop of one source and the crop's ratio is part of the art direction.
+   These are separate photographs with nothing to reconcile, so each keeps
+   its own aspect — the rounded corner and the paper ground underneath are
+   copied, the forced cropping is not. A certificate with no `gallery` is a
+   stack of one, and a gap only exists between items. */
+.viewer__plates {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(16px, 2.4vw, 40px);
+}
+
+.viewer__shot {
+  display: block;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #dcd8d0;
+}
+
+.viewer__shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.viewer__close {
+  position: absolute;
+  top: calc(clamp(10px, 2.2vw, 38px) + clamp(14px, 1.6vw, 22px));
+  right: calc(clamp(10px, 2.2vw, 38px) + clamp(14px, 1.6vw, 22px));
+  z-index: 2;
+
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--v-ink);
+  color: var(--v-paper);
+  cursor: pointer;
+
+  opacity: 0;
+  transform: scale(0.8);
+  transition:
+    opacity var(--v-dur) var(--ease-out),
+    transform var(--v-dur) var(--ease-out);
+}
+
+.viewer.is-open .viewer__close {
+  opacity: 1;
+  transform: none;
+}
+
+.viewer__close::before {
+  content: '\00d7';
+  font-size: 25px;
+  line-height: 1;
+}
+
+/* --- contact ---------------------------------------------------------- */
+
+.contact {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(36px, 6vw, 96px);
+  align-items: start;
+}
+
+.contact__avail {
+  margin-top: 1.6em;
+  font-size: var(--t-body);
+  line-height: 1.5;
+  color: var(--fg);
+}
+
+.contact__direct {
+  margin-top: clamp(32px, 5vh, 56px);
+  padding-top: clamp(20px, 3vh, 32px);
+  border-top: var(--hair) solid var(--line);
+}
+
+.contact__direct dt { margin-top: 1.8em; }
+.contact__direct dt:first-child { margin-top: 0; }
+
+.contact__direct dd {
+  margin: 0.5em 0 0;
+  font-size: var(--t-caption);
+}
+
+.contact__direct a {
+  color: var(--fg);
+  border-bottom: var(--hair) solid var(--line);
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+
+.contact__direct a:hover { border-color: var(--accent-lit); }
+
+.contact__social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.4em;
+}
+
+/* --- the form --------------------------------------------------------- */
+
+.field { display: grid; gap: 8px; margin-bottom: clamp(20px, 3vh, 30px); }
+
+.field__label { color: var(--fg); }
+
+.field__input {
+  width: 100%;
+  padding: 0.95em 1.1em;
+  font: inherit;
+  font-size: var(--t-caption);
+  color: var(--fg);
+  background: #101010;
+  border: var(--hair) solid var(--line);
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+
+.field__input:hover { border-color: #3a3a3a; }
+.field__input:focus { border-color: var(--fg-dim); outline: none; }
+.field__input:focus-visible { outline: var(--hair) solid var(--fg); outline-offset: 2px; }
+.field__input--area { resize: vertical; min-height: 8em; line-height: 1.5; }
+
+.field__input[aria-invalid='true'] { border-color: var(--accent-lit); }
+
+/* #8c8c87 on #0a0a0a is 5.9:1, which clears AA for this size */
+.field__help {
+  font-size: var(--t-micro);
+  letter-spacing: var(--track-wide);
+  text-transform: uppercase;
+  color: var(--fg-dim);
+}
+
+.field__error {
+  font-size: var(--t-caption);
+  color: #ff6b6b; /* lifted off --accent-lit to clear AA on this ground */
+}
+
+.form__submit { margin-top: 8px; }
+.form__submit:disabled { opacity: 0.55; cursor: default; }
+
+.form__note {
+  margin-top: 1.4em;
+  font-size: var(--t-caption);
+  color: var(--fg-dim);
+}
+
+/* --- narrow screens --------------------------------------------------- */
+/* Every multi-column layout above collapses explicitly, here, once. */
+
+@media (max-width: 900px) {
+  .home,
+  .about__skills,
+  .contact,
+  .viewer__panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home { min-height: 0; gap: clamp(28px, 6vw, 48px); }
+  .home__frame { order: -1; }
+  .rail__row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .desk { grid-template-columns: minmax(0, 1fr); }
+  .desk__stage { max-width: 320px; }
+  .certs__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .certs__cell[class] { grid-column: span 1; }
+  .certs__cell:nth-child(6n + 1) { grid-column: span 2; }
+  .site__foot { flex-direction: column; align-items: flex-start; gap: 10px; }
+
+  /* the popup's own collapse, transcribed with the rest of it */
+  .viewer__panel {
+    gap: clamp(20px, 7vw, 40px);
+    inset: 8px;
+    padding: clamp(20px, 6vw, 34px);
+  }
+
+  /* nothing to stay put beside on one column */
+  .viewer__side { position: static; }
+
+  .viewer__title { max-width: 9ch; }
+
+  .viewer__close {
+    top: 18px;
+    right: 18px;
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (max-width: 720px) {
+  /* The nav scrolls rather than wrapping to two lines, so it needs to say
+     so. A fade at the trailing edge is the whole affordance: it disappears
+     once you reach the end, because `scroll-timeline` drives it off the
+     scroller's own progress. */
+  .nav__links {
+    -webkit-mask-image: linear-gradient(to right, #000 78%, transparent 100%);
+    mask-image: linear-gradient(to right, #000 78%, transparent 100%);
+  }
+}
+
+@media (max-width: 560px) {
+  .certs__grid { grid-template-columns: minmax(0, 1fr); }
+  .certs__cell[class] { grid-column: span 1; }
+  .nav { gap: 12px; }
+}
+
+/* --- the arrival sweep on a page that scrolls ------------------------- */
+/* In the intro the sweep lives inside a viewport-sized box, so `absolute`
+   is viewport-sized too. Here its parent is as tall as the document, which
+   turned a blade of light into a diagonal slab a page and a half long.
+   Fixed puts it back on the viewport. By the time it fires the exit has
+   already cleared its transform from `.site`, so nothing above it is
+   creating a containing block. */
+
+.site__field .swoosh {
+  position: fixed;
+  top: 50%;
+}

@@ -1,0 +1,300 @@
+/* ---------------------------------------------------------------------
+   The interactive layer.
+
+   Everything the site does under a cursor lives here, in one file, because
+   the rule that makes it cohere is a single rule and it should be readable
+   in one sitting:
+
+     JS writes numbers. CSS decides what they mean.
+
+   No hook in `src/motion` knows what a card looks like. It writes `--hx`,
+   `--hl`, `--p`, `--mo`, and the decision about whether that becomes eight
+   pixels of lean or one hairline of brightness is made here, next to the
+   thing it moves. That is why the same three hooks drive a photograph, a
+   timeline row, a filter chip and a certificate tile without any of them
+   carrying a special case.
+
+   Every property has a fallback in its `var()`. A page with JavaScript
+   switched off, a phone with no hovering cursor, and a reader who has
+   asked for reduced motion all land on the same still page — not on a
+   broken one, and not on one waiting for a number that is never coming.
+
+   Transform and opacity only. Nothing here can cause a layout.
+   --------------------------------------------------------------------- */
+
+/* ---------------------------------------------------------------------
+   1. THE HOVER FIELD
+
+   A piece leans toward the cursor, rises out of the page, and slides the
+   media inside it the other way. The disagreement between the frame and
+   its picture is what makes it read as depth instead of as a hover state.
+   --------------------------------------------------------------------- */
+
+.card,
+.rail__row,
+.cluster,
+.contact__direct dd a {
+  transform: translate3d(var(--hx, 0px), var(--hy, 0px), var(--hz, 0px));
+}
+
+/* Depth needs somewhere to be seen from. The perspective origin is the
+   container's own centre, so pieces at the edges of a wall turn away from
+   the middle of it, which is the whole reason to use perspective rather
+   than fake the rise with a scale. */
+.certs__grid,
+.about__skills,
+.rail {
+  perspective: 1400px;
+}
+
+/* the lit number the field writes, spent on the border */
+.card {
+  border-color: color-mix(in srgb, var(--accent-lit) calc(var(--hl, 0) * 100%), var(--line));
+}
+
+/* The picture is scaled just past its frame so the counter-slide and the
+   parallax have somewhere to travel without ever exposing an edge. The
+   clip belongs to `.card__frame` in site.css, not to the card: a picture
+   that grows inside the card grows over the caption under it. */
+
+.card__img {
+  transform:
+    translate3d(
+      var(--hmx, 0%),
+      calc(var(--hmy, 0%) + var(--p, 0) * var(--depth, 1) * -2.2%),
+      0
+    )
+    scale(1.1);
+}
+
+/* text blocks answer, but they do not wobble: the lean is small and most
+   of the response is spent on brightness instead of on travel */
+.rail__row,
+.cluster {
+  transition: none;
+}
+
+.rail__body,
+.cluster__list {
+  color: color-mix(in srgb, var(--fg) calc(var(--hl, 0) * 100%), var(--fg-dim));
+}
+
+/* The tick on the rail lights for the row the cursor is over.
+
+   This takes the accent off the first row, which used to carry it as a
+   permanent "most recent" marker. Two rows lit red at once, one of them for
+   a reason the reader cannot see, reads as a stuck hover — so the marker
+   moves to the year, which is brought up out of the dim instead. Red now
+   means one thing on this page: the row under your cursor. */
+.rail__row::before {
+  background: color-mix(in srgb, var(--accent-lit) calc(var(--hl, 0) * 100%), var(--line));
+}
+
+.rail__row:first-child .rail__year {
+  color: var(--fg);
+}
+
+/* the year drifts against its entry as the row passes: two speeds inside
+   one row, which is the cheapest way to make a column feel like a column */
+.rail__year {
+  transform: translate3d(0, calc(var(--p, 0) * 9px), 0);
+}
+
+.contact__direct dd a {
+  border-color: color-mix(in srgb, var(--accent-lit) calc(var(--hl, 0) * 100%), var(--line));
+}
+
+/* the home photograph is already on the intro's cursor field; this only
+   gives the picture inside it a second speed on scroll */
+.home__photo img {
+  transform: translate3d(0, calc(var(--p, 0) * var(--depth, 1) * -2.4%), 0) scale(1.06);
+}
+
+/* ---------------------------------------------------------------------
+   2. MAGNETISM
+
+   Pills pull toward the cursor before it arrives. `--mo` is how near it
+   is, 0 to 1, and it lifts the border on approach rather than on contact,
+   so a button is already awake by the time you are over it.
+   --------------------------------------------------------------------- */
+
+[data-magnetic] {
+  transform: translate3d(var(--mx, 0px), var(--my, 0px), 0) scale(var(--ms, 1));
+}
+
+/* A per-frame value cannot be transitioned: every write would start a new
+   420ms journey and the pill would smear along behind the cursor a third
+   of a second late. Colour still transitions; position is driven. */
+.btn[data-magnetic],
+.nav__link[data-magnetic],
+.site__footLink[data-magnetic] {
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+
+.btn[data-magnetic] {
+  border-color: color-mix(in srgb, var(--accent-lit) calc(var(--mo, 0) * 100%), var(--line));
+}
+
+.btn--primary[data-magnetic] {
+  border-color: color-mix(in srgb, var(--accent-lit) calc(var(--mo, 0) * 100%), var(--fg-dim));
+}
+
+/* the physical push stays, composed with wherever the magnet has it */
+.btn:active {
+  --ms: 0.985;
+  transform: translate3d(var(--mx, 0px), var(--my, 0px), 0) scale(0.985);
+}
+
+/* The arrow grows on approach rather than snapping at the hover boundary.
+   Scoped to magnetic buttons: a button with no magnet behind it still has
+   nothing writing `--mo` per frame, so it keeps its transition and its
+   plain hover rule. */
+.btn[data-magnetic] .btn__arrow {
+  transform: scaleX(calc(1 + var(--mo, 0) * 0.3));
+  transition: none;
+}
+
+.btn[data-magnetic]:hover .btn__arrow,
+.btn[data-magnetic]:focus-visible .btn__arrow {
+  transform: scaleX(calc(1.3 + var(--mo, 0) * 0.1));
+}
+
+.nav__link[data-magnetic],
+.site__footLink[data-magnetic] {
+  display: inline-block;
+}
+
+/* ---------------------------------------------------------------------
+   3. ARRIVAL
+
+   The rest state is scoped to `.is-live`, the class React puts on the
+   shell as it renders. Nothing is hidden by a rule with no counterpart
+   coming to undo it: no script, no class, no hidden content.
+   --------------------------------------------------------------------- */
+
+/* Arrival travels on the `translate` property, not on `transform`.
+
+   A card both arrives and answers the cursor, and `transform` already
+   belongs to the hover field. Individual transform properties compose with
+   `transform` instead of replacing it, so the two never argue and neither
+   has to know the other exists. */
+.is-live [data-reveal] {
+  opacity: 0;
+  translate: 0 18px;
+  transition:
+    opacity 620ms var(--ease-out),
+    translate 620ms var(--ease-out);
+  transition-delay: calc(var(--reveal-i, 0) * 70ms);
+}
+
+.is-live [data-reveal].is-in {
+  opacity: 1;
+  translate: none;
+}
+
+/* ---------------------------------------------------------------------
+   4. THE METER
+
+   One hairline under the nav: how far down the page you are, and how fast
+   you are travelling. Off-white, not red — the accent is a warning light
+   and a permanent progress bar is not a warning.
+   --------------------------------------------------------------------- */
+
+/* The bar itself is `position: sticky` in site.css, which already makes it
+   a containing block for the meter — this file must not reassert
+   `position` here, or it silently overrides the stick and the meter travels
+   off the top of the page with it. */
+.nav__meter {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--hair) * -1);
+  height: var(--hair);
+  transform: scaleX(var(--progress, 0));
+  transform-origin: 0 50%;
+  background: var(--fg);
+  opacity: calc(0.16 + var(--speed, 0) * 0.5);
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------------
+   5. THE CURSOR CUE
+
+   One card for the whole gallery, carried behind the pointer. It says the
+   thing the wall cannot: that a tile opens, and into what.
+   --------------------------------------------------------------------- */
+
+.cue {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 30;
+  display: flex;
+  align-items: baseline;
+  gap: 0.9em;
+  padding: 0.85em 1.2em;
+  border: var(--hair) solid var(--line);
+  border-radius: var(--radius-btn);
+  /* opaque, not translucent-with-a-blur: a backdrop-filter re-rasterises
+     everything behind it on every frame, and this thing moves every frame */
+  background: #111110;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  scale: 0.94;
+  transform: translate3d(var(--fx, -50vw), var(--fy, -50vh), 0) translate(-50%, -50%);
+  transition:
+    opacity 220ms var(--ease-out),
+    scale 220ms var(--ease-out);
+}
+
+.cue.is-shown {
+  opacity: 1;
+  scale: 1;
+}
+
+.cue__label {
+  color: var(--fg);
+}
+
+/* ---------------------------------------------------------------------
+   6. THE STILL PAGE
+
+   Under reduced motion, and on anything without a hovering cursor, all of
+   the above collapses to nothing. The hooks have already declined to run;
+   these rules make sure no rest state survives them.
+   --------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .is-live [data-reveal],
+  .is-live [data-reveal].is-in {
+    opacity: 1;
+    translate: none;
+    transition: none;
+  }
+
+  .card__img,
+  .home__photo img,
+  .rail__year,
+  .btn[data-magnetic] .btn__arrow {
+    transform: none;
+  }
+
+  .cue {
+    display: none;
+  }
+}
+
+@media (hover: none) {
+  .cue {
+    display: none;
+  }
+
+  .certs__grid,
+  .about__skills,
+  .rail {
+    perspective: none;
+  }
+}

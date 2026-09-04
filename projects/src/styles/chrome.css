@@ -1,0 +1,135 @@
+/* ---------------------------------------------------------------------
+   Chrome - the persistent interface.
+   Four corner anchors, nothing else. Everything here is a control or a
+   piece of orientation; there are no decorative panels.
+   --------------------------------------------------------------------- */
+
+.chrome {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-rows: auto 1fr auto;
+  align-items: start;
+  padding: var(--margin-y) var(--margin-x);
+  pointer-events: none;
+  mix-blend-mode: difference; /* stays legible over paper-toned artwork */
+}
+
+.chrome > * {
+  pointer-events: auto;
+}
+
+.chrome__tl {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: start;
+}
+
+.chrome__tr {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  text-align: right;
+}
+
+.chrome__bl {
+  grid-column: 1;
+  grid-row: 3;
+  justify-self: start;
+  align-self: end;
+}
+
+.chrome__br {
+  grid-column: 2;
+  grid-row: 3;
+  justify-self: end;
+  align-self: end;
+  text-align: right;
+}
+
+/* --- wordmark --------------------------------------------------------- */
+
+.wordmark {
+  display: block;
+}
+
+.wordmark__name {
+  display: block;
+}
+
+.wordmark__role {
+  display: block;
+  margin-top: 0.55em;
+  color: var(--paper-dim);
+}
+
+/* --- view switch ------------------------------------------------------ */
+
+.views {
+  display: flex;
+  gap: 1.4em;
+  align-items: baseline;
+}
+
+.views__item {
+  color: var(--paper-dim);
+  transition: color var(--dur-fast) var(--ease);
+}
+
+.views__item:hover,
+.views__item:focus-visible {
+  color: var(--paper);
+}
+
+.views__item[aria-current='true'] {
+  color: var(--paper);
+}
+
+/* The way out of the gallery, and the only item in this row that is a real
+   navigation rather than a view switch. It is set apart by a rule rather
+   than by a colour, because colour in here already means "you are on this
+   one" and a second meaning for the same signal is not a signal. */
+.views__home {
+  color: var(--paper);
+}
+
+.views__rule {
+  width: var(--hair, 1px);
+  align-self: stretch;
+  min-height: 1em;
+  background: currentColor;
+  opacity: 0.28;
+}
+
+/* --- orientation ------------------------------------------------------ */
+
+/* THE SCROLL HINT USED TO LIVE HERE and its rules are gone with it: a label,
+   an arrow, and a hairline track fed by `nav.setProgress` every frame. The
+   bottom-right corner is the profile control now.
+
+   Worth naming what that cost, because it was not nothing: the track was the
+   only thing in the interface reporting a state the composition cannot show
+   itself — the rail is nearly four screens wide and has no ends, so there is
+   now no readout of where along it you are. The arrow that said the rail
+   scrolls sideways at all has gone too. If either is missed, the progress
+   value is still computed by `createRailScroll` and only the display was
+   removed. */
+
+@media (max-width: 900px) {
+  .chrome {
+    mix-blend-mode: normal;
+  }
+
+  .chrome__tl,
+  .chrome__tr,
+  .chrome__bl,
+  .chrome__br {
+    background: none;
+  }
+
+  .wordmark__role {
+    display: none;
+  }
+}

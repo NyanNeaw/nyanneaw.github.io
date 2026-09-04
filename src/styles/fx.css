@@ -1,0 +1,184 @@
+/* ---------------------------------------------------------------------
+   The FX layers.
+
+   `fx.ts` writes numbers and toggles display. This file is the whole of
+   what those numbers look like. Same contract as `interaction.css`: no hook
+   and no controller knows what a tear looks like.
+
+   ORDER MATTERS HERE, so it is stated once:
+
+     grain / vignette   ambient, under everything else, always present
+     scan               digital distortion
+     tear               slices cut across the frame
+     flash              the impact frame, on top of all of it
+
+   Nothing in this file can be clicked. `pointer-events: none` is set once
+   on the root and never overridden, so a layer added later cannot forget.
+   --------------------------------------------------------------------- */
+
+.fx {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  /* its own compositing context, so a burst never invalidates the page
+     underneath it */
+  isolation: isolate;
+  contain: strict;
+}
+
+/* --- ambient: grain --------------------------------------------------- */
+
+/* One rasterised noise tile, moved in six steps a second. Stepping rather
+   than sliding is what makes it read as film grain instead of as a texture
+   drifting across the screen — and ten frames a second of a composited
+   transform is close enough to free to leave running. */
+.fx__grain {
+  position: absolute;
+  /* oversized so the step offsets never expose an edge */
+  inset: -12%;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.86' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+  will-change: transform;
+  animation: fx-grain 0.6s steps(1) infinite;
+}
+
+@keyframes fx-grain {
+  0%   { transform: translate3d(0, 0, 0); }
+  16%  { transform: translate3d(-2%, 1%, 0); }
+  33%  { transform: translate3d(1.5%, -1.5%, 0); }
+  50%  { transform: translate3d(-1%, -2%, 0); }
+  66%  { transform: translate3d(2%, 1.5%, 0); }
+  83%  { transform: translate3d(-1.5%, 2%, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+/* --- ambient: vignette ------------------------------------------------- */
+
+/* Static. It is painted once and then it is a texture the compositor
+   already has — there is no such thing as a cheaper effect. */
+.fx__vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    130% 100% at 50% 45%,
+    rgba(0, 0, 0, 0) 42%,
+    rgba(0, 0, 0, 0.28) 78%,
+    rgba(0, 0, 0, 0.52) 100%
+  );
+}
+
+/* --- burst: scanlines --------------------------------------------------- */
+
+.fx__scan {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0.42) 3px,
+    rgba(0, 0, 0, 0) 4px
+  );
+}
+
+/* --- burst: the impact frame ----------------------------------------------- */
+
+.fx__flash {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(
+    120% 90% at 50% 50%,
+    var(--flash-tint, rgba(255, 255, 255, 0.95)) 0%,
+    rgba(255, 255, 255, 0.55) 45%,
+    rgba(255, 255, 255, 0.12) 100%
+  );
+  will-change: opacity;
+}
+
+/* ---------------------------------------------------------------------
+   CUT — the masked title reveal
+
+   Registered so the tracking is a length that interpolates rather than a
+   string that snaps. The box clips; the word inside it travels.
+   --------------------------------------------------------------------- */
+
+@property --cut-track {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+.cut {
+  letter-spacing: calc(var(--track-name) + var(--cut-track, 0px));
+}
+
+.cut__box {
+  display: inline-block;
+  overflow: hidden;
+  /* the clip is on the box, so it must not add a baseline gap of its own */
+  vertical-align: bottom;
+}
+
+.cut__word {
+  display: inline-block;
+  will-change: transform;
+}
+
+/* ---------------------------------------------------------------------
+   CHROMATIC ABERRATION AND TEARING ARE NOT IN THIS FILE
+
+   There is nothing to style. Both are real filter graphs built in
+   `filters.ts` and applied to the camera and the content, so they act on
+   every pixel of the composition rather than on a list of elements that
+   opted in.
+
+   What used to be here was a `text-shadow` on `[data-rgb]`: two coloured
+   copies of a glyph, offset. It could only ever reach type, it tinted
+   nothing else on the page, and it was a drawing of an aberration rather
+   than a separation of channels. `--rgb` is still published by the
+   controller, in px, but only as a statement of what it did — the checks
+   read it; nothing renders from it.
+   --------------------------------------------------------------------- */
+
+/* ---------------------------------------------------------------------
+   DURING AN IMPACT
+
+   The camera carries a transform while it shakes, and a transform makes
+   every `position: fixed` descendant position against the camera instead of
+   the viewport. The cursor light and the trailing cue are the only two
+   fixed things the reader can see, so they are the only two that would
+   visibly jump — and an impact is exactly the moment a cursor light should
+   be blown out anyway.
+   --------------------------------------------------------------------- */
+
+.is-impact .site__glow,
+.is-impact .cue {
+  opacity: 0;
+}
+
+/* ---------------------------------------------------------------------
+   THE STILL PAGE
+
+   Reduced motion keeps the vignette, because a vignette is a composition
+   rather than a motion, and drops everything else. The controller has
+   already refused to run; these rules make sure no layer survives it.
+   --------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .fx__grain {
+    animation: none;
+    opacity: 0.03;
+  }
+
+  .fx__scan,
+  .fx__flash {
+    display: none;
+  }
+
+  .cut {
+    letter-spacing: var(--track-name);
+  }
+}
