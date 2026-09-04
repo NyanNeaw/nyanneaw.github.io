@@ -19,6 +19,31 @@ import { useReducedMotion } from '../motion/useReducedMotion';
 type Errors = Partial<Record<'name' | 'email' | 'message', string>>;
 type Status = 'idle' | 'sending' | 'sent' | 'failed';
 
+/* WHERE THE FORM ACTUALLY GOES.
+
+   This site is static — GitHub Pages serves files and runs nothing — so a
+   form needs somewhere off-site to post to. FormSubmit forwards a POST to an
+   inbox and needs no account and no API key, which is the only reason it can
+   be wired up here rather than left as a TODO with a note asking someone to
+   go and sign up for something.
+
+   TWO ENDPOINTS FOR ONE FORM, and the difference is what happens next:
+
+     the `action` below is the plain one. It is a real form POST, so it works
+     with JavaScript switched off entirely — the browser navigates, FormSubmit
+     takes the mail, and `_next` brings the reader back here.
+
+     `/ajax/` returns JSON instead of redirecting, which is what lets the page
+     keep its own "Sent" state rather than throwing the reader at a third
+     party's thank-you page. This is the path anyone with JS takes.
+
+   THE FIRST MESSAGE EVER SENT DOES NOT ARRIVE. FormSubmit posts a
+   confirmation link to the address the first time it sees it; until someone
+   clicks that, nothing is forwarded. That is one email, once. */
+const INBOX = 'lpk38127@loeipit.ac.th';
+const POST_TO = `https://formsubmit.co/${INBOX}`;
+const POST_TO_AJAX = `https://formsubmit.co/ajax/${INBOX}`;
+
 export function ContactSection() {
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState<Status>('idle');
@@ -52,9 +77,29 @@ export function ContactSection() {
     if (Object.keys(next).length) return;
 
     setStatus('sending');
-    // TODO: point this at a real endpoint. Resolves locally for now.
-    await new Promise((r) => setTimeout(r, 700));
-    setStatus('sent');
+    try {
+      const res = await fetch(POST_TO_AJAX, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          name,
+          email,
+          message,
+          _subject: `Portfolio — ${name}`,
+          /* FormSubmit's own captcha is an interstitial page, which would
+             defeat the point of posting this in the background */
+          _captcha: 'false',
+          _template: 'table',
+        }),
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      setStatus('sent');
+    } catch {
+      /* Never silently swallowed: the copy under a failure names the direct
+         address, so a message that cannot go through the form still has
+         somewhere to go. */
+      setStatus('failed');
+    }
   };
 
   return (
@@ -69,7 +114,7 @@ export function ContactSection() {
         <dl className="contact__direct">
           <dt className="label label--dim">Email</dt>
           <dd>
-            <a href="mailto:hello@akkarawat.dev">hello@akkarawat.dev</a>
+            <a href="mailto:lpk38127@loeipit.ac.th">lpk38127@loeipit.ac.th</a>
           </dd>
           <dt className="label label--dim">Elsewhere</dt>
           <dd className="contact__social">
@@ -80,7 +125,23 @@ export function ContactSection() {
         </dl>
       </div>
 
-      <form className="form" onSubmit={submit} noValidate data-reveal>
+      <form
+        className="form"
+        action={POST_TO}
+        method="POST"
+        onSubmit={submit}
+        noValidate
+        data-reveal
+      >
+        {/* read only on the no-JS path — the AJAX call sends its own copies */}
+        <input type="hidden" name="_subject" value="Portfolio — new message" />
+        <input type="hidden" name="_captcha" value="false" />
+        <input type="hidden" name="_template" value="table" />
+        <input type="hidden" name="_next" value="https://nyanneaw.github.io/contact/" />
+        {/* FormSubmit's honeypot: a bot fills every field it finds, a person
+            never sees this one, and anything arriving with it filled is
+            dropped before it is forwarded */}
+        <input type="text" name="_honey" className="visually-hidden" tabIndex={-1} autoComplete="off" />
         <div className="field">
           <label className="field__label label" htmlFor="f-name">Name</label>
           <input
@@ -136,12 +197,13 @@ export function ContactSection() {
 
         {status === 'sent' && (
           <p className="form__note" role="status">
-            Got it. This form has no backend yet, so nothing actually left the page.
+            Got it — that is on its way to my inbox. I will reply to the address
+            you gave me.
           </p>
         )}
         {status === 'failed' && (
           <p className="field__error" role="alert">
-            That did not send. Email me directly instead.
+            That did not send. Email me at {INBOX} instead.
           </p>
         )}
       </form>

@@ -121,8 +121,8 @@ export function Site({ ref, hidden }: Props) {
 
           <footer className="site__foot">
             <span className="label label--dim">Portfolio 2026</span>
-            <a className="label site__footLink" data-magnetic href="mailto:hello@akkarawat.dev">
-              hello@akkarawat.dev
+            <a className="label site__footLink" data-magnetic href="mailto:lpk38127@loeipit.ac.th">
+              lpk38127@loeipit.ac.th
             </a>
           </footer>
 

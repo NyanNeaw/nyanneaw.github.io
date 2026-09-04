@@ -186,7 +186,7 @@ export const ordinal = (i) => String(i + 1).padStart(2, '0');
 export const studio = {
   name: 'Project',
   role: 'Random project I have been working on',
-  email: 'hello@akkarawat.dev',
+  email: 'lpk38127@loeipit.ac.th',
 
   /* the opening plate in Featured */
   statement:
