@@ -118,9 +118,8 @@ export function ContactSection() {
           </dd>
           <dt className="label label--dim">Elsewhere</dt>
           <dd className="contact__social">
-            <a href="https://github.com" rel="noopener noreferrer">GitHub</a>
-            <a href="https://www.linkedin.com" rel="noopener noreferrer">LinkedIn</a>
-            <a href="https://www.instagram.com" rel="noopener noreferrer">Instagram</a>
+            <a href="https://github.com/NyanNeaw" rel="noopener noreferrer">GitHub</a>
+            <a href="https://www.instagram.com/nyan_neaw/" rel="noopener noreferrer">Instagram</a>
           </dd>
         </dl>
       </div>
