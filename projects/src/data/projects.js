@@ -78,7 +78,7 @@ export const projects = [
     link: 'https://github.com/NyanNeaw/teto-relay',
     image: '/work/teto-relay.jpg',
     description:
-      'Hold a key, speak, and Teto sings it. Speech goes in, an UTAU voicebank comes out as notes, and a virtual cable carries her into whatever else is listening.',
+      'Talk into the mic and Kasane Teto sings it back, live, through any UTAU voicebank. Live is the voice changer for Discord, OBS or a game; Studio sings a whole song over the music, line by line on a timeline; Tune shapes how she sounds.',
     ar: 1.63,
     scale: 1.0,
     drift: 0.06,
@@ -171,6 +171,26 @@ export const projects = [
       '/work/tekit-timeline.jpg',
     ],
   },
+  {
+    id: 'voxmidi',
+    title: 'VoxMIDI',
+    category: 'Music',
+    year: '2026',
+    face: 'serif',
+    client: 'FL Studio',
+    award: null,
+    link: 'https://github.com/NyanNeaw/voxmidi',
+    /* last on the rail so the faces still alternate: Tekit is sans, and the
+       rail wraps back round to Virtual Angklung, which is sans too */
+    image: '/work/voxmidi.jpg',
+    description:
+      'Sing a melody, beatbox a beat, or go "ooo" to sweep a filter, and the DAW plays it. VoxMIDI turns a voice into MIDI in real time, and a take drags straight into FL Studio as a .mid file.',
+    ar: 1.43,
+    scale: 0.96,
+    drift: -0.06,
+    lead: 0.04,
+    shots: ['/work/voxmidi.jpg', '/work/voxmidi-take.jpg', '/work/voxmidi-aqua.jpg'],
+  },
 ];
 
 /**
@@ -190,8 +210,8 @@ export const studio = {
 
   /* the opening plate in Featured */
   statement:
-    'Five things I built because I wanted them to exist: an instrument, a ' +
-    'voice, a bin that thinks, a story, and a film.',
+    'Six things I built because I wanted them to exist: an instrument, a ' +
+    'voice, a bin that thinks, a story, a film, and a voice that plays a DAW.',
 
   /* the profile portal. Keep it short - it is set inside a circle. */
   bio:
@@ -200,7 +220,7 @@ export const studio = {
     'more interesting to make than not to.',
 
   /* a single line of recognition, or an empty string to hide the line */
-  standing: 'Five pieces, 2025-2026',
+  standing: 'Six pieces, 2025-2026',
 
   /* the portal's links. Replace the hrefs; drop any you do not use. */
   links: [
