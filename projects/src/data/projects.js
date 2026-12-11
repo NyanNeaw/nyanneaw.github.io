@@ -79,7 +79,7 @@ export const projects = [
     image: '/work/teto-relay.jpg',
     description:
       'Hold a key, speak, and Teto sings it. Speech goes in, an UTAU voicebank comes out as notes, and a virtual cable carries her into whatever else is listening.',
-    ar: 1.42,
+    ar: 1.63,
     scale: 1.0,
     drift: 0.06,
     lead: 0.06,
