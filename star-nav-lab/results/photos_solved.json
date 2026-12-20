@@ -1,0 +1,1080 @@
+[
+ {
+  "photo": "1000025151.jpg",
+  "size": [
+   1440,
+   1920
+  ],
+  "detected": 200,
+  "detectMs": 151,
+  "solveMs": 36,
+  "ok": true,
+  "hypotheses": 3,
+  "matched": 95,
+  "rmsPx": 0.84,
+  "log10Odds": 226.6,
+  "fPx": 1355.6,
+  "k1": 0.0412,
+  "fovDiagDeg": 83.03,
+  "centre": {
+   "raDeg": 316.3407,
+   "decDeg": 20.2848
+  },
+  "centreSeenFromLoei": {
+   "altDeg": 85.61,
+   "azDeg": 49.93
+  },
+  "stars": [
+   {
+    "hip": 97278,
+    "name": "Tarazed",
+    "vmag": 2.72,
+    "x": 1231.4,
+    "y": 1083,
+    "residPx": 1.77,
+    "altLoeiDeg": 73.168,
+    "azLoeiDeg": 248.244
+   },
+   {
+    "hip": 102488,
+    "name": "Aljanah",
+    "vmag": 2.48,
+    "x": 747.6,
+    "y": 613,
+    "residPx": 0.25,
+    "altLoeiDeg": 73.399,
+    "azLoeiDeg": 357.274
+   },
+   {
+    "hip": 112158,
+    "name": "Matar",
+    "vmag": 2.93,
+    "x": 129.3,
+    "y": 761.5,
+    "residPx": 1.61,
+    "altLoeiDeg": 61.224,
+    "azLoeiDeg": 58.194
+   },
+   {
+    "hip": 109074,
+    "name": "Sadalmelik",
+    "vmag": 2.95,
+    "x": 416.6,
+    "y": 1536.9,
+    "residPx": 0.98,
+    "altLoeiDeg": 64.245,
+    "azLoeiDeg": 131.395
+   },
+   {
+    "hip": 106278,
+    "name": "Sadalsuud",
+    "vmag": 2.9,
+    "x": 661.4,
+    "y": 1643.3,
+    "residPx": 0.63,
+    "altLoeiDeg": 64.83,
+    "azLoeiDeg": 154.813
+   },
+   {
+    "hip": 109427,
+    "name": "Biham",
+    "vmag": 3.52,
+    "x": 373.1,
+    "y": 1364,
+    "residPx": 1.64,
+    "altLoeiDeg": 67.401,
+    "azLoeiDeg": 117.152
+   },
+   {
+    "hip": 99473,
+    "name": "The Aql",
+    "vmag": 3.24,
+    "x": 1154.7,
+    "y": 1413.5,
+    "residPx": 0.76,
+    "altLoeiDeg": 69.463,
+    "azLoeiDeg": 208.368
+   },
+   {
+    "hip": 98337,
+    "name": "Gam Sge",
+    "vmag": 3.51,
+    "x": 1087.1,
+    "y": 889.2,
+    "residPx": 0.17,
+    "altLoeiDeg": 77.711,
+    "azLoeiDeg": 281.717
+   },
+   {
+    "hip": 112029,
+    "name": "Homam",
+    "vmag": 3.41,
+    "x": 154.1,
+    "y": 1268.6,
+    "residPx": 0.9,
+    "altLoeiDeg": 62.181,
+    "azLoeiDeg": 99.771
+   },
+   {
+    "hip": 104732,
+    "name": "Zet Cyg",
+    "vmag": 3.21,
+    "x": 631,
+    "y": 732,
+    "residPx": 1.11,
+    "altLoeiDeg": 76.125,
+    "azLoeiDeg": 21.158
+   },
+   {
+    "hip": 98036,
+    "name": "Alshain",
+    "vmag": 3.71,
+    "x": 1205.2,
+    "y": 1202.7,
+    "residPx": 1.49,
+    "altLoeiDeg": 72.739,
+    "azLoeiDeg": 231.994
+   },
+   {
+    "hip": 97365,
+    "name": "Del Sge",
+    "vmag": 3.68,
+    "x": 1162.2,
+    "y": 892.3,
+    "residPx": 0.71,
+    "altLoeiDeg": 75.111,
+    "azLoeiDeg": 276.684
+   },
+   {
+    "hip": 104887,
+    "name": "Tau Cyg",
+    "vmag": 3.74,
+    "x": 587.6,
+    "y": 536,
+    "residPx": 0.77,
+    "altLoeiDeg": 68.63,
+    "azLoeiDeg": 13.482
+   },
+   {
+    "hip": 109176,
+    "name": "Iot Peg",
+    "vmag": 3.77,
+    "x": 354.1,
+    "y": 882,
+    "residPx": 0.38,
+    "altLoeiDeg": 70.376,
+    "azLoeiDeg": 62.68
+   },
+   {
+    "hip": 101076,
+    "name": "41 Cyg",
+    "vmag": 4.01,
+    "x": 851.9,
+    "y": 680,
+    "residPx": 0.88,
+    "altLoeiDeg": 76.213,
+    "azLoeiDeg": 341.086
+   },
+   {
+    "hip": 112748,
+    "name": "Sadalbari",
+    "vmag": 3.51,
+    "x": 87.7,
+    "y": 908.3,
+    "residPx": 1.38,
+    "altLoeiDeg": 61.104,
+    "azLoeiDeg": 70.297
+   },
+   {
+    "hip": 104987,
+    "name": "Kitalpha",
+    "vmag": 3.92,
+    "x": 715.8,
+    "y": 1328.6,
+    "residPx": 0.28,
+    "altLoeiDeg": 76.291,
+    "azLoeiDeg": 151.485
+   },
+   {
+    "hip": 101769,
+    "name": "Rotanev",
+    "vmag": 3.64,
+    "x": 893.7,
+    "y": 1058.9,
+    "residPx": 1.16,
+    "altLoeiDeg": 85.935,
+    "azLoeiDeg": 226.846
+   },
+   {
+    "hip": 104060,
+    "name": "Xi Cyg",
+    "vmag": 3.72,
+    "x": 605.8,
+    "y": 367.6,
+    "residPx": 1.47,
+    "altLoeiDeg": 63.272,
+    "azLoeiDeg": 5.944
+   },
+   {
+    "hip": 107354,
+    "name": "Kap Peg",
+    "vmag": 4.14,
+    "x": 480.1,
+    "y": 864,
+    "residPx": 1.18,
+    "altLoeiDeg": 74.828,
+    "azLoeiDeg": 54.589
+   },
+   {
+    "hip": 105138,
+    "name": "Ups Cyg",
+    "vmag": 4.41,
+    "x": 586.3,
+    "y": 620.1,
+    "residPx": 0.51,
+    "altLoeiDeg": 71.408,
+    "azLoeiDeg": 18.222
+   },
+   {
+    "hip": 110960,
+    "name": "Zet-1 Aqr",
+    "vmag": 3.65,
+    "x": 256.2,
+    "y": 1558.5,
+    "residPx": 1.64,
+    "altLoeiDeg": 60.054,
+    "azLoeiDeg": 122.873
+   },
+   {
+    "hip": 103413,
+    "name": "Nu Cyg",
+    "vmag": 3.94,
+    "x": 656.5,
+    "y": 436.9,
+    "residPx": 1.76,
+    "altLoeiDeg": 66.171,
+    "azLoeiDeg": 3.314
+   },
+   {
+    "hip": 101421,
+    "name": "Aldulfin",
+    "vmag": 4.03,
+    "x": 937,
+    "y": 1131.4,
+    "residPx": 1.06,
+    "altLoeiDeg": 82.703,
+    "azLoeiDeg": 213.888
+   },
+   {
+    "hip": 110395,
+    "name": "Sadachbia",
+    "vmag": 3.86,
+    "x": 310.3,
+    "y": 1588.9,
+    "residPx": 1.82,
+    "altLoeiDeg": 60.597,
+    "azLoeiDeg": 127.297
+   },
+   {
+    "hip": 102453,
+    "name": "52 Cyg",
+    "vmag": 4.22,
+    "x": 767.3,
+    "y": 692.7,
+    "residPx": 1.17,
+    "altLoeiDeg": 76.637,
+    "azLoeiDeg": 356.014
+   },
+   {
+    "hip": 105102,
+    "name": "Sig Cyg",
+    "vmag": 4.22,
+    "x": 568.4,
+    "y": 502,
+    "residPx": 1.28,
+    "altLoeiDeg": 67.194,
+    "azLoeiDeg": 13.743
+   },
+   {
+    "hip": 112440,
+    "name": "Lam Peg",
+    "vmag": 3.97,
+    "x": 111.2,
+    "y": 936.3,
+    "residPx": 1.79,
+    "altLoeiDeg": 62.032,
+    "azLoeiDeg": 72.223
+   },
+   {
+    "hip": 98110,
+    "name": "Eta Cyg",
+    "vmag": 3.89,
+    "x": 991.2,
+    "y": 506.8,
+    "residPx": 1.57,
+    "altLoeiDeg": 68.67,
+    "azLoeiDeg": 328.514
+   },
+   {
+    "hip": 107310,
+    "name": "Mu-1 Cyg",
+    "vmag": 4.49,
+    "x": 473,
+    "y": 789,
+    "residPx": 0.91,
+    "altLoeiDeg": 73.146,
+    "azLoeiDeg": 45.137
+   },
+   {
+    "hip": 96757,
+    "name": "Sham",
+    "vmag": 4.39,
+    "x": 1211.1,
+    "y": 891.8,
+    "residPx": 1.07,
+    "altLoeiDeg": 73.387,
+    "azLoeiDeg": 274.688
+   },
+   {
+    "hip": 100587,
+    "name": "39 Cyg",
+    "vmag": 4.43,
+    "x": 869.5,
+    "y": 627.7,
+    "residPx": 0.66,
+    "altLoeiDeg": 74.081,
+    "azLoeiDeg": 339.474
+   },
+   {
+    "hip": 112447,
+    "name": "Xi Peg",
+    "vmag": 4.2,
+    "x": 116.2,
+    "y": 1236.4,
+    "residPx": 0.71,
+    "altLoeiDeg": 61.301,
+    "azLoeiDeg": 96.325
+   },
+   {
+    "hip": 104521,
+    "name": "Gam Equ",
+    "vmag": 4.7,
+    "x": 727.4,
+    "y": 1201.9,
+    "residPx": 0.75,
+    "altLoeiDeg": 81.196,
+    "azLoeiDeg": 144.785
+   },
+   {
+    "hip": 107348,
+    "name": "9 Peg",
+    "vmag": 4.34,
+    "x": 505.4,
+    "y": 1061.2,
+    "residPx": 1.23,
+    "altLoeiDeg": 76.954,
+    "azLoeiDeg": 88.02
+   },
+   {
+    "hip": 103004,
+    "name": "31 Vul",
+    "vmag": 4.56,
+    "x": 752.1,
+    "y": 786.4,
+    "residPx": 1.14,
+    "altLoeiDeg": 80.28,
+    "azLoeiDeg": 2.922
+   },
+   {
+    "hip": 102589,
+    "name": "Lam Cyg",
+    "vmag": 4.53,
+    "x": 728.4,
+    "y": 550.8,
+    "residPx": 0.16,
+    "altLoeiDeg": 70.893,
+    "azLoeiDeg": 358.405
+   },
+   {
+    "hip": 99874,
+    "name": "23 Vul",
+    "vmag": 4.5,
+    "x": 938.1,
+    "y": 720.9,
+    "residPx": 0.73,
+    "altLoeiDeg": 76.955,
+    "azLoeiDeg": 324.424
+   },
+   {
+    "hip": 104858,
+    "name": "Del Equ",
+    "vmag": 4.47,
+    "x": 703.9,
+    "y": 1208.9,
+    "residPx": 1.11,
+    "altLoeiDeg": 80.494,
+    "azLoeiDeg": 140.077
+   },
+   {
+    "hip": 101847,
+    "name": "71 Aql",
+    "vmag": 4.31,
+    "x": 980.6,
+    "y": 1453.3,
+    "residPx": 1.37,
+    "altLoeiDeg": 71.287,
+    "azLoeiDeg": 188.871
+   },
+   {
+    "hip": 105502,
+    "name": "1 Peg",
+    "vmag": 4.08,
+    "x": 623.5,
+    "y": 985,
+    "residPx": 0.82,
+    "altLoeiDeg": 81.984,
+    "azLoeiDeg": 71.107
+   },
+   {
+    "hip": 102281,
+    "name": "Del Del",
+    "vmag": 4.43,
+    "x": 857.7,
+    "y": 1054.9,
+    "residPx": 1.02,
+    "altLoeiDeg": 87.224,
+    "azLoeiDeg": 213.524
+   },
+   {
+    "hip": 106140,
+    "name": "2 Peg",
+    "vmag": 4.52,
+    "x": 566.9,
+    "y": 901.9,
+    "residPx": 1.2,
+    "altLoeiDeg": 78.724,
+    "azLoeiDeg": 54.581
+   },
+   {
+    "hip": 106481,
+    "name": "Rho Cyg",
+    "vmag": 3.98,
+    "x": 462.3,
+    "y": 338.1,
+    "residPx": 0.79,
+    "altLoeiDeg": 60.336,
+    "azLoeiDeg": 15.597
+   },
+   {
+    "hip": 96837,
+    "name": "Bet Sge",
+    "vmag": 4.39,
+    "x": 1209.3,
+    "y": 906.3,
+    "residPx": 0.91,
+    "altLoeiDeg": 73.6,
+    "azLoeiDeg": 272.775
+   },
+   {
+    "hip": 101589,
+    "name": "Zet Del",
+    "vmag": 4.64,
+    "x": 906,
+    "y": 1054.3,
+    "residPx": 1.18,
+    "altLoeiDeg": 85.579,
+    "azLoeiDeg": 232.482
+   },
+   {
+    "hip": 109937,
+    "name": "1 Lac",
+    "vmag": 4.14,
+    "x": 275.2,
+    "y": 563.7,
+    "residPx": 1.72,
+    "altLoeiDeg": 62.234,
+    "azLoeiDeg": 38.429
+   },
+   {
+    "hip": 98543,
+    "name": "15 Vul",
+    "vmag": 4.66,
+    "x": 1017.4,
+    "y": 697.7,
+    "residPx": 0.21,
+    "altLoeiDeg": 74.725,
+    "azLoeiDeg": 314.751
+   },
+   {
+    "hip": 102388,
+    "name": "30 Vul",
+    "vmag": 4.92,
+    "x": 798.6,
+    "y": 820.8,
+    "residPx": 1.11,
+    "altLoeiDeg": 82.038,
+    "azLoeiDeg": 351.78
+   },
+   {
+    "hip": 103200,
+    "name": "32 Vul",
+    "vmag": 5.03,
+    "x": 734.7,
+    "y": 766.4,
+    "residPx": 1.24,
+    "altLoeiDeg": 79.278,
+    "azLoeiDeg": 5.512
+   },
+   {
+    "hip": 102624,
+    "name": "3 Aqr",
+    "vmag": 4.43,
+    "x": 944.1,
+    "y": 1573.7,
+    "residPx": 0.43,
+    "altLoeiDeg": 67.573,
+    "azLoeiDeg": 181.252
+   },
+   {
+    "hip": 101916,
+    "name": "Kap Del",
+    "vmag": 5.07,
+    "x": 909.2,
+    "y": 1167.8,
+    "residPx": 1.03,
+    "altLoeiDeg": 82.248,
+    "azLoeiDeg": 199.781
+   },
+   {
+    "hip": 99742,
+    "name": "Rho Aql",
+    "vmag": 4.94,
+    "x": 1024.2,
+    "y": 1014.5,
+    "residPx": 1.03,
+    "altLoeiDeg": 81.193,
+    "azLoeiDeg": 256.746
+   },
+   {
+    "hip": 99080,
+    "name": "17 Vul",
+    "vmag": 5.08,
+    "x": 1012.7,
+    "y": 806.1,
+    "residPx": 0.8,
+    "altLoeiDeg": 78.183,
+    "azLoeiDeg": 303.445
+   },
+   {
+    "hip": 97804,
+    "name": "Eta Aql",
+    "vmag": 3.87,
+    "x": 1267,
+    "y": 1340.3,
+    "residPx": 0.13,
+    "altLoeiDeg": 68.381,
+    "azLoeiDeg": 222.118
+   },
+   {
+    "hip": 101474,
+    "name": "47 Cyg",
+    "vmag": 4.61,
+    "x": 801.3,
+    "y": 565.5,
+    "residPx": 0.09,
+    "altLoeiDeg": 71.792,
+    "azLoeiDeg": 349.436
+   },
+   {
+    "hip": 102571,
+    "name": "",
+    "vmag": 4.93,
+    "x": 740.8,
+    "y": 604.7,
+    "residPx": 0.84,
+    "altLoeiDeg": 73.006,
+    "azLoeiDeg": 358.021
+   },
+   {
+    "hip": 103511,
+    "name": "33 Vul",
+    "vmag": 5.3,
+    "x": 741.6,
+    "y": 903.9,
+    "residPx": 0.56,
+    "altLoeiDeg": 84.681,
+    "azLoeiDeg": 21.462
+   },
+   {
+    "hip": 105570,
+    "name": "Bet Equ",
+    "vmag": 5.16,
+    "x": 667.2,
+    "y": 1296.7,
+    "residPx": 0.64,
+    "altLoeiDeg": 76.693,
+    "azLoeiDeg": 141.548
+   },
+   {
+    "hip": 101867,
+    "name": "29 Vul",
+    "vmag": 4.81,
+    "x": 853.3,
+    "y": 907.6,
+    "residPx": 1.07,
+    "altLoeiDeg": 85.35,
+    "azLoeiDeg": 325.355
+   },
+   {
+    "hip": 107763,
+    "name": "14 Peg",
+    "vmag": 5.07,
+    "x": 437.9,
+    "y": 756.3,
+    "residPx": 0.69,
+    "altLoeiDeg": 71.278,
+    "azLoeiDeg": 44.101
+   },
+   {
+    "hip": 101483,
+    "name": "Eta Del",
+    "vmag": 5.39,
+    "x": 923,
+    "y": 1091.4,
+    "residPx": 1.14,
+    "altLoeiDeg": 84.195,
+    "azLoeiDeg": 221.694
+   },
+   {
+    "hip": 98920,
+    "name": "Eta Sge",
+    "vmag": 5.09,
+    "x": 1046.2,
+    "y": 888.3,
+    "residPx": 0.84,
+    "altLoeiDeg": 79.11,
+    "azLoeiDeg": 285.451
+   },
+   {
+    "hip": 108874,
+    "name": "Omi Aqr",
+    "vmag": 4.74,
+    "x": 438.2,
+    "y": 1586.2,
+    "residPx": 0.58,
+    "altLoeiDeg": 63.349,
+    "azLoeiDeg": 135.284
+   },
+   {
+    "hip": 105966,
+    "name": "35 Vul",
+    "vmag": 5.39,
+    "x": 565,
+    "y": 806.5,
+    "residPx": 1.47,
+    "altLoeiDeg": 76.566,
+    "azLoeiDeg": 38.716
+   },
+   {
+    "hip": 108022,
+    "name": "16 Peg",
+    "vmag": 5.09,
+    "x": 432.7,
+    "y": 861.9,
+    "residPx": 1.21,
+    "altLoeiDeg": 73.031,
+    "azLoeiDeg": 56.981
+   },
+   {
+    "hip": 107472,
+    "name": "12 Peg",
+    "vmag": 5.29,
+    "x": 480.2,
+    "y": 929.5,
+    "residPx": 1.22,
+    "altLoeiDeg": 75.688,
+    "azLoeiDeg": 64.729
+   },
+   {
+    "hip": 103294,
+    "name": "17 Del",
+    "vmag": 5.19,
+    "x": 795.7,
+    "y": 1100.2,
+    "residPx": 1.08,
+    "altLoeiDeg": 86.074,
+    "azLoeiDeg": 158.898
+   },
+   {
+    "hip": 97679,
+    "name": "12 Vul",
+    "vmag": 4.9,
+    "x": 1109.9,
+    "y": 802.1,
+    "residPx": 0.22,
+    "altLoeiDeg": 75.253,
+    "azLoeiDeg": 293.015
+   },
+   {
+    "hip": 104214,
+    "name": "61 Cyg",
+    "vmag": 5.2,
+    "x": 621.8,
+    "y": 510.7,
+    "residPx": 0.89,
+    "altLoeiDeg": 68.291,
+    "azLoeiDeg": 8.99
+   },
+   {
+    "hip": 99853,
+    "name": "22 Vul",
+    "vmag": 5.18,
+    "x": 965.5,
+    "y": 822.1,
+    "residPx": 1.21,
+    "altLoeiDeg": 79.902,
+    "azLoeiDeg": 308.595
+   },
+   {
+    "hip": 109068,
+    "name": "Nu Peg",
+    "vmag": 4.86,
+    "x": 405.3,
+    "y": 1388.9,
+    "residPx": 1.12,
+    "altLoeiDeg": 67.718,
+    "azLoeiDeg": 121.265
+   },
+   {
+    "hip": 99770,
+    "name": "29 Cyg",
+    "vmag": 4.93,
+    "x": 887.8,
+    "y": 496,
+    "residPx": 1.38,
+    "altLoeiDeg": 69.081,
+    "azLoeiDeg": 339.772
+   },
+   {
+    "hip": 101800,
+    "name": "Iot Del",
+    "vmag": 5.42,
+    "x": 909.6,
+    "y": 1135.3,
+    "residPx": 1.12,
+    "altLoeiDeg": 83.321,
+    "azLoeiDeg": 206.079
+   },
+   {
+    "hip": 110371,
+    "name": "32 Peg",
+    "vmag": 4.78,
+    "x": 263.6,
+    "y": 810.4,
+    "residPx": 1.22,
+    "altLoeiDeg": 66.315,
+    "azLoeiDeg": 58.293
+   },
+   {
+    "hip": 107788,
+    "name": "13 Peg",
+    "vmag": 5.34,
+    "x": 473,
+    "y": 1067.2,
+    "residPx": 1.34,
+    "altLoeiDeg": 75.608,
+    "azLoeiDeg": 88.048
+   },
+   {
+    "hip": 97938,
+    "name": "Libertas",
+    "vmag": 4.71,
+    "x": 1196,
+    "y": 1149.2,
+    "residPx": 1.38,
+    "altLoeiDeg": 73.792,
+    "azLoeiDeg": 238.206
+   },
+   {
+    "hip": 99951,
+    "name": "24 Vul",
+    "vmag": 5.3,
+    "x": 951.4,
+    "y": 796.9,
+    "residPx": 1.2,
+    "altLoeiDeg": 79.402,
+    "azLoeiDeg": 314.663
+   },
+   {
+    "hip": 110386,
+    "name": "31 Peg",
+    "vmag": 4.82,
+    "x": 288.2,
+    "y": 1217.3,
+    "residPx": 1.29,
+    "altLoeiDeg": 67.256,
+    "azLoeiDeg": 99.917
+   },
+   {
+    "hip": 99738,
+    "name": "21 Vul",
+    "vmag": 5.19,
+    "x": 940.8,
+    "y": 697.7,
+    "residPx": 0.82,
+    "altLoeiDeg": 76.056,
+    "azLoeiDeg": 325.63
+   },
+   {
+    "hip": 103298,
+    "name": "16 Del",
+    "vmag": 5.54,
+    "x": 801.2,
+    "y": 1127.5,
+    "residPx": 0.97,
+    "altLoeiDeg": 84.977,
+    "azLoeiDeg": 163.452
+   },
+   {
+    "hip": 101716,
+    "name": "27 Vul",
+    "vmag": 5.59,
+    "x": 833.6,
+    "y": 783.7,
+    "residPx": 1.43,
+    "altLoeiDeg": 80.461,
+    "azLoeiDeg": 342.412
+   },
+   {
+    "hip": 100435,
+    "name": "25 Vul",
+    "vmag": 5.5,
+    "x": 924.3,
+    "y": 809.9,
+    "residPx": 1.19,
+    "altLoeiDeg": 80.422,
+    "azLoeiDeg": 318.49
+   },
+   {
+    "hip": 103527,
+    "name": "Musica",
+    "vmag": 5.51,
+    "x": 793.4,
+    "y": 1171.5,
+    "residPx": 1.21,
+    "altLoeiDeg": 83.124,
+    "azLoeiDeg": 161.953
+   },
+   {
+    "hip": 103675,
+    "name": "",
+    "vmag": 5.69,
+    "x": 743.6,
+    "y": 975.6,
+    "residPx": 0.22,
+    "altLoeiDeg": 86.818,
+    "azLoeiDeg": 51.956
+   },
+   {
+    "hip": 106787,
+    "name": "5 Peg",
+    "vmag": 5.46,
+    "x": 538,
+    "y": 1009.4,
+    "residPx": 1.26,
+    "altLoeiDeg": 78.466,
+    "azLoeiDeg": 78.413
+   },
+   {
+    "hip": 96229,
+    "name": "Mu Aql",
+    "vmag": 4.45,
+    "x": 1339.4,
+    "y": 1145.2,
+    "residPx": 0.67,
+    "altLoeiDeg": 68.997,
+    "azLoeiDeg": 243.758
+   },
+   {
+    "hip": 105703,
+    "name": "",
+    "vmag": 5.67,
+    "x": 586.5,
+    "y": 838.1,
+    "residPx": 1.2,
+    "altLoeiDeg": 78.084,
+    "azLoeiDeg": 40.913
+   },
+   {
+    "hip": 110672,
+    "name": "Pi Aqr",
+    "vmag": 4.8,
+    "x": 279.5,
+    "y": 1513.5,
+    "residPx": 0.48,
+    "altLoeiDeg": 61.598,
+    "azLoeiDeg": 121.643
+   },
+   {
+    "hip": 108060,
+    "name": "",
+    "vmag": 5.69,
+    "x": 445.6,
+    "y": 1012.3,
+    "residPx": 0.65,
+    "altLoeiDeg": 74.713,
+    "azLoeiDeg": 78.83
+   },
+   {
+    "hip": 104371,
+    "name": "",
+    "vmag": 5.6,
+    "x": 653,
+    "y": 729,
+    "residPx": 1.34,
+    "altLoeiDeg": 76.486,
+    "azLoeiDeg": 17.552
+   },
+   {
+    "hip": 106944,
+    "name": "25 Aqr",
+    "vmag": 5.1,
+    "x": 580.8,
+    "y": 1434.5,
+    "residPx": 1.24,
+    "altLoeiDeg": 70.542,
+    "azLoeiDeg": 139.662
+   },
+   {
+    "hip": 105942,
+    "name": "70 Cyg",
+    "vmag": 5.3,
+    "x": 529.8,
+    "y": 568.9,
+    "residPx": 0.46,
+    "altLoeiDeg": 68.613,
+    "azLoeiDeg": 20.774
+   },
+   {
+    "hip": 101868,
+    "name": "28 Vul",
+    "vmag": 5.06,
+    "x": 837.6,
+    "y": 839.7,
+    "residPx": 1.33,
+    "altLoeiDeg": 82.776,
+    "azLoeiDeg": 338.939
+   },
+   {
+    "hip": 105652,
+    "name": "",
+    "vmag": 5.7,
+    "x": 596.8,
+    "y": 882.6,
+    "residPx": 1.23,
+    "altLoeiDeg": 79.466,
+    "azLoeiDeg": 47.661
+   }
+  ],
+  "planetsInFrame": []
+ },
+ {
+  "photo": "1000025150.jpg",
+  "size": [
+   1290,
+   1720
+  ],
+  "detected": 49,
+  "detectMs": 82,
+  "solveMs": 170,
+  "ok": true,
+  "hypotheses": 971,
+  "matched": 7,
+  "rmsPx": 0.82,
+  "log10Odds": 11.6,
+  "fPx": 1206.7,
+  "k1": -0.0041,
+  "fovDiagDeg": 83.39,
+  "centre": {
+   "raDeg": 315.3388,
+   "decDeg": 32.1112
+  },
+  "centreSeenFromLoei": {
+   "altDeg": 75.36,
+   "azDeg": 2.77
+  },
+  "stars": [
+   {
+    "hip": 100453,
+    "name": "Sadr",
+    "vmag": 2.23,
+    "x": 479.4,
+    "y": 1033.8,
+    "residPx": 0.43,
+    "altLoeiDeg": 65.938,
+    "azLoeiDeg": 343.536
+   },
+   {
+    "hip": 102488,
+    "name": "Aljanah",
+    "vmag": 2.48,
+    "x": 580.8,
+    "y": 898.5,
+    "residPx": 0.02,
+    "altLoeiDeg": 73.245,
+    "azLoeiDeg": 352.236
+   },
+   {
+    "hip": 97278,
+    "name": "Tarazed",
+    "vmag": 2.72,
+    "x": 245.8,
+    "y": 378.2,
+    "residPx": 0.88,
+    "altLoeiDeg": 71.601,
+    "azLoeiDeg": 250.624
+   },
+   {
+    "hip": 99473,
+    "name": "The Aql",
+    "vmag": 3.24,
+    "x": 375.9,
+    "y": 66.2,
+    "residPx": 0.22,
+    "altLoeiDeg": 68.613,
+    "azLoeiDeg": 212.66
+   },
+   {
+    "hip": 93747,
+    "name": "Okab",
+    "vmag": 2.99,
+    "x": 3.2,
+    "y": 472.5,
+    "residPx": 0.77,
+    "altLoeiDeg": 62.964,
+    "azLoeiDeg": 266.377
+   },
+   {
+    "hip": 104732,
+    "name": "Zet Cyg",
+    "vmag": 3.21,
+    "x": 703.8,
+    "y": 826.4,
+    "residPx": 0.52,
+    "altLoeiDeg": 76.647,
+    "azLoeiDeg": 15.114
+   },
+   {
+    "hip": 97365,
+    "name": "Del Sge",
+    "vmag": 3.68,
+    "x": 275.4,
+    "y": 570.3,
+    "residPx": 0.67,
+    "altLoeiDeg": 73.449,
+    "azLoeiDeg": 276.527
+   }
+  ],
+  "planetsInFrame": []
+ }
+]

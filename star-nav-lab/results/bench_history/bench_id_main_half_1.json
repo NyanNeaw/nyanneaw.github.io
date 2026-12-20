@@ -1,0 +1,116 @@
+{
+ "scenario": "main_half",
+ "settings": {
+  "W": 1512,
+  "H": 2016,
+  "fov": [
+   70,
+   86
+  ],
+  "mag": [
+   3,
+   5.5
+  ],
+  "cover": "half",
+  "fakes": [
+   0,
+   6
+  ]
+ },
+ "simulated": true,
+ "note": "SIMULATED star lists from the catalogue; not real photographs",
+ "summary": {
+  "n": 200,
+  "answered": 176,
+  "answerRate": 0.88,
+  "correctOfAnswered": 0.9772727272727273,
+  "wrongAnswers": 4,
+  "labelAccuracy": 0.9994448556624722,
+  "labels": 5404,
+  "wrongLabels": 3,
+  "msMedian": 4.2,
+  "msP99": 458.1,
+  "msMax": 1006.4,
+  "over1s": 1,
+  "answeredMsP99": 406,
+  "byVisibleStars": {
+   "0-5": {
+    "n": 22,
+    "answered": 0,
+    "correct": 0
+   },
+   "6-9": {
+    "n": 27,
+    "answered": 26,
+    "correct": 24
+   },
+   "10-14": {
+    "n": 27,
+    "answered": 27,
+    "correct": 27
+   },
+   "15-24": {
+    "n": 39,
+    "answered": 38,
+    "correct": 37
+   },
+   "25-+": {
+    "n": 85,
+    "answered": 85,
+    "correct": 84
+   }
+  }
+ },
+ "trials_kept": "only frames answered wrongly (full trial lists dropped to save space)",
+ "wrongTrials": [
+  {
+   "i": 91,
+   "ms": 2.7,
+   "nImg": 28,
+   "nTrue": 23,
+   "answered": true,
+   "axisErrDeg": 0.0207,
+   "labels": 24,
+   "wrongLabels": 1,
+   "correct": false,
+   "log10Odds": 48.5
+  },
+  {
+   "i": 99,
+   "ms": 1,
+   "nImg": 9,
+   "nTrue": 7,
+   "answered": true,
+   "axisErrDeg": 0.0456,
+   "labels": 6,
+   "wrongLabels": 1,
+   "correct": false,
+   "log10Odds": 10.6
+  },
+  {
+   "i": 176,
+   "ms": 8.2,
+   "nImg": 62,
+   "nTrue": 61,
+   "answered": true,
+   "axisErrDeg": 0.7953,
+   "labels": 13,
+   "wrongLabels": 1,
+   "correct": false,
+   "log10Odds": 14.4
+  },
+  {
+   "i": 192,
+   "ms": 1.1,
+   "nImg": 9,
+   "nTrue": 8,
+   "answered": true,
+   "axisErrDeg": 0.1089,
+   "labels": 8,
+   "wrongLabels": 0,
+   "correct": false,
+   "log10Odds": 17.3
+  }
+ ],
+ "budgetMs": 950
+}

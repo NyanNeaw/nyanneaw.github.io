@@ -1,0 +1,40 @@
+{
+ "note": "block-mean residual along meridians; fully-land tiles only",
+ "tiles": 404,
+ "no_model": {
+  "median_arcsec": 5.5901699437494745,
+  "p90_arcsec": 12.445481107614924
+ },
+ "grid_30 arcsec": {
+  "median_arcsec": 0.07905694150420976,
+  "p90_arcsec": 0.5640257086339245,
+  "median_m": 2.4404877842349553,
+  "share_under_100m": 0.99772521330637,
+  "MB_thailand_5.5-20.5N_97-106E": 8.4,
+  "MB_all_land_60S-60N_(30% land)": 810.0
+ },
+ "grid_1 arcmin": {
+  "median_arcsec": 0.12747548783981966,
+  "p90_arcsec": 0.9500822332829932,
+  "median_m": 3.935168309615233,
+  "share_under_100m": 0.989173459558539,
+  "MB_thailand_5.5-20.5N_97-106E": 2.1,
+  "MB_all_land_60S-60N_(30% land)": 202.5
+ },
+ "grid_2.5 arcmin": {
+  "median_arcsec": 0.23699746929770124,
+  "p90_arcsec": 1.7499206331208894,
+  "median_m": 7.316111877220037,
+  "share_under_100m": 0.9595895782095635,
+  "MB_thailand_5.5-20.5N_97-106E": 0.3,
+  "MB_all_land_60S-60N_(30% land)": 29.4
+ },
+ "grid_5 arcmin": {
+  "median_arcsec": 0.3803939359207258,
+  "p90_arcsec": 2.5409414042741445,
+  "median_m": 11.742760801872805,
+  "share_under_100m": 0.9275855169404946,
+  "MB_thailand_5.5-20.5N_97-106E": 0.1,
+  "MB_all_land_60S-60N_(30% land)": 7.3
+ }
+}

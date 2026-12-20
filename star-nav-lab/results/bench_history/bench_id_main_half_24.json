@@ -1,0 +1,83 @@
+{
+ "scenario": "main_half",
+ "settings": {
+  "W": 1512,
+  "H": 2016,
+  "fov": [
+   70,
+   86
+  ],
+  "mag": [
+   3,
+   5.5
+  ],
+  "cover": "half",
+  "fakes": [
+   0,
+   6
+  ]
+ },
+ "simulated": true,
+ "note": "SIMULATED star lists from the catalogue; not real photographs",
+ "summary": {
+  "n": 2500,
+  "answered": 2116,
+  "answerRate": 0.8464,
+  "correctOfAnswered": 0.9995274102079396,
+  "wrongAnswers": 1,
+  "labelAccuracy": 0.9999851232538419,
+  "labels": 67219,
+  "wrongLabels": 1,
+  "ambiguousNamedAsBoth": 2047,
+  "msMedian": 4.9,
+  "msP99": 361.2,
+  "msMax": 1002.4,
+  "over1s": 1,
+  "answeredMsP99": 322.9,
+  "byVisibleStars": {
+   "0-5": {
+    "n": 263,
+    "answered": 0,
+    "correct": 0
+   },
+   "6-9": {
+    "n": 356,
+    "answered": 238,
+    "correct": 238
+   },
+   "10-14": {
+    "n": 344,
+    "answered": 342,
+    "correct": 341
+   },
+   "15-24": {
+    "n": 437,
+    "answered": 436,
+    "correct": 436
+   },
+   "25-+": {
+    "n": 1100,
+    "answered": 1100,
+    "correct": 1100
+   }
+  }
+ },
+ "trials_kept": "only frames answered wrongly (full trial lists dropped to save space)",
+ "wrongTrials": [
+  {
+   "i": 223,
+   "ms": 5.2,
+   "nImg": 12,
+   "nTrue": 10,
+   "answered": true,
+   "axisErrDeg": 0.0295,
+   "labels": 10,
+   "ambiguous": 1,
+   "unnamed": 1,
+   "wrongLabels": 1,
+   "correct": false,
+   "log10Odds": 27.6
+  }
+ ],
+ "budgetMs": 950
+}

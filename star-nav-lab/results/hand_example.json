@@ -1,0 +1,483 @@
+{
+ "simulated": true,
+ "inputTwo": {
+  "utcMs": 1758032460000,
+  "dut1": 0.09,
+  "P": 1010,
+  "T": 25,
+  "leftOf": true,
+  "stars": [
+   {
+    "alphaP": 298.0119,
+    "delta": 8.9387,
+    "hApp": 73.3117,
+    "azDeg": 241.0777890061627,
+    "east": false,
+    "name": "Altair"
+   },
+   {
+    "alphaP": 344.7736,
+    "delta": -29.4842,
+    "hApp": 33.805,
+    "azDeg": 146.27086836841173,
+    "east": true,
+    "name": "Fomalhaut"
+   }
+  ]
+ },
+ "azimuths": [
+  241.08,
+  146.27
+ ],
+ "two": {
+  "lat": 17.4905,
+  "lon": 101.7195,
+  "kmFromTruth": 0.07669484748244354,
+  "steps": [
+   {
+    "id": "jd0",
+    "value": 2460934.5,
+    "dp": 1,
+    "formula": "JD0 = INT(365.25(Y+4716)) + INT(30.6001(M+1)) + D - 1537.5",
+    "given": {
+     "Y": 2025,
+     "M": 9,
+     "D": 16,
+     "Yc": 2025,
+     "Mc": 9
+    }
+   },
+   {
+    "id": "n",
+    "value": 9389.5,
+    "dp": 1,
+    "formula": "n = JD0 - 2451545.0"
+   },
+   {
+    "id": "ut1h",
+    "value": 14.350025,
+    "dp": 6,
+    "formula": "H = h + m/60 + (s + DUT1)/3600",
+    "given": {
+     "h": 14,
+     "m": 21,
+     "s": 0,
+     "dut1": 0.09
+    }
+   },
+   {
+    "id": "gmstRaw",
+    "value": 9571.0363,
+    "dp": 4,
+    "formula": "GMST = 100.46061837 + 0.98564736629 n + 15.04106864 H"
+   },
+   {
+    "id": "gmst",
+    "value": 211.0363,
+    "dp": 4,
+    "formula": "GMST - 360 x INT(GMST/360)"
+   },
+   {
+    "id": "r1",
+    "value": 0.28,
+    "dp": 2,
+    "formula": "R = 1/tan(h' + 7.31/(h' + 4.4)) x (P/1010) x (283/(273+T))   [arcmin]"
+   },
+   {
+    "id": "h1",
+    "value": 73.307,
+    "dp": 4,
+    "formula": "h = h' - R/60"
+   },
+   {
+    "id": "r2",
+    "value": 1.41,
+    "dp": 2,
+    "formula": "R = 1/tan(h' + 7.31/(h' + 4.4)) x (P/1010) x (283/(273+T))   [arcmin]"
+   },
+   {
+    "id": "h2",
+    "value": 33.7815,
+    "dp": 4,
+    "formula": "h = h' - R/60"
+   },
+   {
+    "id": "L1",
+    "value": 86.9756,
+    "dp": 4,
+    "formula": "L = alpha' - GMST   (between -180 and 180)"
+   },
+   {
+    "id": "x1",
+    "value": 0.05212,
+    "dp": 6,
+    "formula": "x = cos(delta) cos(L)"
+   },
+   {
+    "id": "y1",
+    "value": 0.986479,
+    "dp": 6,
+    "formula": "y = cos(delta) sin(L)"
+   },
+   {
+    "id": "z1",
+    "value": 0.155378,
+    "dp": 6,
+    "formula": "z = sin(delta)"
+   },
+   {
+    "id": "L2",
+    "value": 133.7373,
+    "dp": 4,
+    "formula": "L = alpha' - GMST   (between -180 and 180)"
+   },
+   {
+    "id": "x2",
+    "value": -0.601817,
+    "dp": 6,
+    "formula": "x = cos(delta) cos(L)"
+   },
+   {
+    "id": "y2",
+    "value": 0.628945,
+    "dp": 6,
+    "formula": "y = cos(delta) sin(L)"
+   },
+   {
+    "id": "z2",
+    "value": -0.492184,
+    "dp": 6,
+    "formula": "z = sin(delta)"
+   },
+   {
+    "id": "s",
+    "value": 0.5126,
+    "dp": 6,
+    "formula": "s = x1 x2 + y1 y2 + z1 z2"
+   },
+   {
+    "id": "sh1",
+    "value": 0.957858,
+    "dp": 6,
+    "formula": "sin h1"
+   },
+   {
+    "id": "sh2",
+    "value": 0.556027,
+    "dp": 6,
+    "formula": "sin h2"
+   },
+   {
+    "id": "k",
+    "value": 0.737241,
+    "dp": 6,
+    "formula": "k = 1 - s^2"
+   },
+   {
+    "id": "a",
+    "value": 0.912644,
+    "dp": 6,
+    "formula": "a = (sin h1 - s sin h2)/k"
+   },
+   {
+    "id": "b",
+    "value": 0.088206,
+    "dp": 6,
+    "formula": "b = (sin h2 - s sin h1)/k"
+   },
+   {
+    "id": "Nx",
+    "value": -0.583253,
+    "dp": 6,
+    "formula": "Nx = y1 z2 - z1 y2"
+   },
+   {
+    "id": "Ny",
+    "value": -0.067856,
+    "dp": 6,
+    "formula": "Ny = z1 x2 - x1 z2"
+   },
+   {
+    "id": "Nz",
+    "value": 0.62646,
+    "dp": 6,
+    "formula": "Nz = x1 y2 - y1 x2"
+   },
+   {
+    "id": "c2",
+    "value": 0.104133,
+    "dp": 6,
+    "formula": "c^2 = (1 - a^2 - b^2 - 2ab s)/k"
+   },
+   {
+    "id": "c",
+    "value": 0.322696,
+    "dp": 6,
+    "formula": "c = +sqrt(c^2)",
+    "sign": 1
+   },
+   {
+    "id": "Zx",
+    "value": -0.19373,
+    "dp": 6,
+    "formula": "Zx = a x1 + b x2 + c Nx"
+   },
+   {
+    "id": "Zy",
+    "value": 0.933884,
+    "dp": 6,
+    "formula": "Zy = a y1 + b y2 + c Ny"
+   },
+   {
+    "id": "Zz",
+    "value": 0.300547,
+    "dp": 6,
+    "formula": "Zz = a z1 + b z2 + c Nz"
+   },
+   {
+    "id": "rxy",
+    "value": 0.953767,
+    "dp": 6,
+    "formula": "r = sqrt(Zx^2 + Zy^2)   [Pol(Zx, Zy)]"
+   },
+   {
+    "id": "lon",
+    "value": 101.7195,
+    "dp": 4,
+    "formula": "lon = angle of (Zx, Zy)   [Pol(Zx, Zy) gives it]"
+   },
+   {
+    "id": "lat",
+    "value": 17.4905,
+    "dp": 4,
+    "formula": "lat = tan^-1(Zz / r)"
+   }
+  ]
+ },
+ "inputPolaris": [
+  {
+   "alphaP": 46.525,
+   "delta": 89.3685,
+   "hApp": 17.4952,
+   "azDeg": 0.6606433677339061,
+   "east": true,
+   "name": "Polaris"
+  },
+  {
+   "alphaP": 279.4533,
+   "delta": 38.8114,
+   "hApp": 54.0589,
+   "azDeg": 313.22074455400633,
+   "east": false,
+   "name": "Vega"
+  }
+ ],
+ "polaris": {
+  "lat": 17.4884,
+  "lon": 101.7191,
+  "kmFromTruth": 0.20123030523158622,
+  "steps": [
+   {
+    "id": "jd0",
+    "value": 2460934.5,
+    "dp": 1,
+    "formula": "JD0 = INT(365.25(Y+4716)) + INT(30.6001(M+1)) + D - 1537.5",
+    "given": {
+     "Y": 2025,
+     "M": 9,
+     "D": 16,
+     "Yc": 2025,
+     "Mc": 9
+    }
+   },
+   {
+    "id": "n",
+    "value": 9389.5,
+    "dp": 1,
+    "formula": "n = JD0 - 2451545.0"
+   },
+   {
+    "id": "ut1h",
+    "value": 14.350025,
+    "dp": 6,
+    "formula": "H = h + m/60 + (s + DUT1)/3600",
+    "given": {
+     "h": 14,
+     "m": 21,
+     "s": 0,
+     "dut1": 0.09
+    }
+   },
+   {
+    "id": "gmstRaw",
+    "value": 9571.0363,
+    "dp": 4,
+    "formula": "GMST = 100.46061837 + 0.98564736629 n + 15.04106864 H"
+   },
+   {
+    "id": "gmst",
+    "value": 211.0363,
+    "dp": 4,
+    "formula": "GMST - 360 x INT(GMST/360)"
+   },
+   {
+    "id": "r1",
+    "value": 2.95,
+    "dp": 2,
+    "formula": "R = 1/tan(h' + 7.31/(h' + 4.4)) x (P/1010) x (283/(273+T))   [arcmin]"
+   },
+   {
+    "id": "h1",
+    "value": 17.446,
+    "dp": 4,
+    "formula": "h = h' - R/60"
+   },
+   {
+    "id": "r2",
+    "value": 0.69,
+    "dp": 2,
+    "formula": "R = 1/tan(h' + 7.31/(h' + 4.4)) x (P/1010) x (283/(273+T))   [arcmin]"
+   },
+   {
+    "id": "h2",
+    "value": 54.0474,
+    "dp": 4,
+    "formula": "h = h' - R/60"
+   },
+   {
+    "id": "p",
+    "value": 0.6315,
+    "dp": 4,
+    "formula": "p = 90 - delta(Polaris)"
+   },
+   {
+    "id": "lon0",
+    "value": 100,
+    "dp": 4,
+    "formula": "first guess of longitude"
+   },
+   {
+    "id": "LHAp1",
+    "value": 264.5113,
+    "dp": 4,
+    "formula": "LHA = GMST + lon - alpha'(Polaris)"
+   },
+   {
+    "id": "lat1",
+    "value": 17.5075,
+    "dp": 4,
+    "formula": "lat = h - p cos(LHA) + 0.0087266 p^2 sin^2(LHA) tan(h)"
+   },
+   {
+    "id": "cosLHA1",
+    "value": 0.835607,
+    "dp": 6,
+    "formula": "cos(LHA2) = (sin h2 - sin(lat) sin(delta2)) / (cos(lat) cos(delta2))"
+   },
+   {
+    "id": "acos1",
+    "value": 33.3209,
+    "dp": 4,
+    "formula": "cos^-1"
+   },
+   {
+    "id": "LHA2_1",
+    "value": 33.3209,
+    "dp": 4,
+    "formula": "star is WEST: LHA2 = cos^-1(...)"
+   },
+   {
+    "id": "lon1",
+    "value": 101.7379,
+    "dp": 4,
+    "formula": "lon = LHA2 - GMST + alpha'2   (between -180 and 180)"
+   },
+   {
+    "id": "LHAp2",
+    "value": 266.2492,
+    "dp": 4,
+    "formula": "LHA = GMST + lon - alpha'(Polaris)"
+   },
+   {
+    "id": "lat2",
+    "value": 17.4884,
+    "dp": 4,
+    "formula": "lat = h - p cos(LHA) + 0.0087266 p^2 sin^2(LHA) tan(h)"
+   },
+   {
+    "id": "cosLHA2",
+    "value": 0.835787,
+    "dp": 6,
+    "formula": "cos(LHA2) = (sin h2 - sin(lat) sin(delta2)) / (cos(lat) cos(delta2))"
+   },
+   {
+    "id": "acos2",
+    "value": 33.3021,
+    "dp": 4,
+    "formula": "cos^-1"
+   },
+   {
+    "id": "LHA2_2",
+    "value": 33.3021,
+    "dp": 4,
+    "formula": "star is WEST: LHA2 = cos^-1(...)"
+   },
+   {
+    "id": "lon2",
+    "value": 101.7191,
+    "dp": 4,
+    "formula": "lon = LHA2 - GMST + alpha'2   (between -180 and 180)"
+   }
+  ]
+ },
+ "dest": {
+  "km": 435.2,
+  "bearing": 197.6,
+  "steps": [
+   {
+    "id": "dphi",
+    "value": -3.7342,
+    "dp": 4,
+    "formula": "dlat = lat2 - lat1"
+   },
+   {
+    "id": "dlon",
+    "value": -1.2177,
+    "dp": 4,
+    "formula": "dlon = lon2 - lon1"
+   },
+   {
+    "id": "hav",
+    "value": 0.001166147,
+    "dp": 9,
+    "formula": "a = sin^2(dlat/2) + cos(lat1) cos(lat2) sin^2(dlon/2)"
+   },
+   {
+    "id": "km",
+    "value": 435.2,
+    "dp": 1,
+    "formula": "d = 2 x 6371.0 x sin^-1(sqrt(a))   [radians mode, or x pi/180]"
+   },
+   {
+    "id": "by",
+    "value": -0.020642,
+    "dp": 6,
+    "formula": "y = sin(dlon) cos(lat2)"
+   },
+   {
+    "id": "bx",
+    "value": -0.065062,
+    "dp": 6,
+    "formula": "x = cos(lat1) sin(lat2) - sin(lat1) cos(lat2) cos(dlon)"
+   },
+   {
+    "id": "brg",
+    "value": 197.6,
+    "dp": 1,
+    "formula": "bearing = angle of (x, y)   [Pol(x, y); add 360 if negative]"
+   }
+  ]
+ },
+ "eqeqSec": 0.24002404061430438,
+ "gmstExactDeg": 211.0362832799436
+}

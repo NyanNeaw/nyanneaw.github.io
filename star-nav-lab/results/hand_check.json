@@ -1,0 +1,141 @@
+{
+ "note": "SIMULATED: random places (|lat| < 85) and times 2000-2050, stars from the catalogue. Measures arithmetic only; the 10-minute part needs people (TESTS.md).",
+ "settings": {
+  "N": 2000,
+  "SEED": 1,
+  "decimals": "angles 4 dp (deg), vector components 6 dp, hours 6 dp, refraction 2 dp (arcmin)",
+  "weather": {
+   "P": 1010,
+   "T": 25
+  }
+ },
+ "skippedNoPair": 0,
+ "twoStar": {
+  "handVsApp_km": {
+   "n": 2000,
+   "median": 0.08658322530651766,
+   "p95": 0.13276687359536826,
+   "p99": 0.15285483539000125,
+   "max": 0.1819630169410113,
+   "over1km": 0
+  },
+  "handUnroundedVsApp_km": {
+   "n": 2000,
+   "median": 0.08537289987800635,
+   "p95": 0.1307960150426105,
+   "p99": 0.1468669465766597,
+   "max": 0.1795779049242838,
+   "over1km": 0
+  },
+  "appVsTruth_km": {
+   "n": 2000,
+   "median": 0.004456880149648359,
+   "p95": 0.006805844822559854,
+   "p99": 0.007651030819450709,
+   "max": 0.008767729157189609,
+   "over1km": 0
+  },
+  "numbersWritten": 34,
+  "worst": [
+   {
+    "kmHandApp": 0.1819630169410113,
+    "kmHandTruth": 0.1732084414955719,
+    "kmExactApp": 0.17163387323605225,
+    "kmAppTruth": 0.008767729157189609,
+    "numbers": 34,
+    "sinDaz": 0.9472790762150919,
+    "stars": [
+     "Vega",
+     "Capella"
+    ],
+    "year": 2002,
+    "latDeg": 29.87355396497796
+   },
+   {
+    "kmHandApp": 0.1819316400166818,
+    "kmHandTruth": 0.18107738261888642,
+    "kmExactApp": 0.1624983112977344,
+    "kmAppTruth": 0.0024402428740326067,
+    "numbers": 34,
+    "sinDaz": 0.9716338191218216,
+    "stars": [
+     "Vega",
+     "Spica"
+    ],
+    "year": 2020,
+    "latDeg": -19.296797693736696
+   },
+   {
+    "kmHandApp": 0.17352611403868295,
+    "kmHandTruth": 0.17734932285187296,
+    "kmExactApp": 0.16645409649536014,
+    "kmAppTruth": 0.0042796290219043335,
+    "numbers": 34,
+    "sinDaz": 0.9974488893490062,
+    "stars": [
+     "Arcturus",
+     "Altair"
+    ],
+    "year": 2003,
+    "latDeg": 69.82095812535682
+   },
+   {
+    "kmHandApp": 0.16905549475769635,
+    "kmHandTruth": 0.16564822136427826,
+    "kmExactApp": 0.15609772608649147,
+    "kmAppTruth": 0.005197820721747822,
+    "numbers": 34,
+    "sinDaz": 0.9720321977423229,
+    "stars": [
+     "Vega",
+     "Spica"
+    ],
+    "year": 2021,
+    "latDeg": -20.626356685994917
+   },
+   {
+    "kmHandApp": 0.16846329528283302,
+    "kmHandTruth": 0.16630722946407417,
+    "kmExactApp": 0.16923387830751205,
+    "kmAppTruth": 0.004930404230419416,
+    "numbers": 34,
+    "sinDaz": 0.9772703467916865,
+    "stars": [
+     "Sirius",
+     "Rigil Kentaurus"
+    ],
+    "year": 2026,
+    "latDeg": -10.991205401455346
+   }
+  ]
+ },
+ "polarisPlusStar": {
+  "handVsApp_km": {
+   "n": 871,
+   "median": 0.11544697019187657,
+   "p95": 0.2504620614535276,
+   "p99": 0.3338221941759506,
+   "max": 0.4020647685442186,
+   "over1km": 0
+  },
+  "numbersWritten": 23
+ },
+ "destination": {
+  "distanceDiff_km": {
+   "n": 2000,
+   "median": 0.05283570541091365,
+   "p95": 0.12986045540930036,
+   "p99": 0.15893096425923403,
+   "max": 0.20695773574902887,
+   "over1km": 0
+  },
+  "bearingDiff_deg": {
+   "n": 2000,
+   "median": 0.030265936034425067,
+   "p95": 0.09194124281623317,
+   "p99": 0.1818461335515167,
+   "max": 1.700425758691722,
+   "over1km": 1
+  }
+ }
+}

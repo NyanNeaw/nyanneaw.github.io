@@ -1,0 +1,40 @@
+{
+ "scenario": "no_stars",
+ "settings": {
+  "W": 1512,
+  "H": 2016,
+  "fov": [
+   70,
+   86
+  ],
+  "noStars": true
+ },
+ "simulated": true,
+ "note": "SIMULATED star lists from the catalogue; not real photographs",
+ "summary": {
+  "n": 200,
+  "answered": 0,
+  "answerRate": 0,
+  "correctOfAnswered": null,
+  "wrongAnswers": 0,
+  "labelAccuracy": null,
+  "labels": 0,
+  "wrongLabels": 0,
+  "ambiguousNamedAsBoth": 0,
+  "msMedian": 1000.5,
+  "msP99": 1034.1,
+  "msMax": 1046.5,
+  "over1s": 141,
+  "answeredMsP99": null,
+  "byVisibleStars": {
+   "0-5": {
+    "n": 200,
+    "answered": 0,
+    "correct": 0
+   }
+  }
+ },
+ "trials_kept": "only frames answered wrongly (full trial lists dropped to save space)",
+ "wrongTrials": [],
+ "budgetMs": 950
+}

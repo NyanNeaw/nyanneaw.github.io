@@ -1,0 +1,27 @@
+{
+ "source": "GGMplus (Hirt et al. 2013), sampled from the public tiles",
+ "points": 7394940,
+ "tiles_sampled": 793,
+ "weighted_by": "cos(latitude)",
+ "dov_magnitude_arcsec": {
+  "median": 5.813776741499453,
+  "p25": 3.577708763999664,
+  "p75": 8.839117603018979,
+  "p90": 13.669308687713508,
+  "p99": 34.702161315975694,
+  "rms": 9.802915238391817
+ },
+ "component_rms_arcsec": {
+  "xi": 6.977806724274901,
+  "eta": 6.885300319503752
+ },
+ "fraction_of_land_under_3.24_arcsec_(100_m)": 0.21345660041836417,
+ "median_position_offset_m": 179.4712880100881,
+ "loei_17.49N_101.72E": {
+  "xi_arcsec": 2.025000000000125,
+  "eta_arcsec": -2.0499999999997045,
+  "north_offset_m": 62.511750000003865,
+  "east_offset_m": -63.28349999999088,
+  "total_m": 88.95234825630985
+ }
+}

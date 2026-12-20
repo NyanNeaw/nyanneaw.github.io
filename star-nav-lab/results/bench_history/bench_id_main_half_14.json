@@ -1,0 +1,139 @@
+{
+ "scenario": "main_half",
+ "settings": {
+  "W": 1512,
+  "H": 2016,
+  "fov": [
+   70,
+   86
+  ],
+  "mag": [
+   3,
+   5.5
+  ],
+  "cover": "half",
+  "fakes": [
+   0,
+   6
+  ]
+ },
+ "simulated": true,
+ "note": "SIMULATED star lists from the catalogue; not real photographs",
+ "summary": {
+  "n": 2500,
+  "answered": 2122,
+  "answerRate": 0.8488,
+  "correctOfAnswered": 0.9976437323279924,
+  "wrongAnswers": 5,
+  "labelAccuracy": 0.999923887231322,
+  "labels": 65692,
+  "wrongLabels": 5,
+  "ambiguousNamedAsBoth": 2029,
+  "msMedian": 5.2,
+  "msP99": 448.1,
+  "msMax": 1001.3,
+  "over1s": 1,
+  "answeredMsP99": 431.2,
+  "byVisibleStars": {
+   "0-5": {
+    "n": 271,
+    "answered": 0,
+    "correct": 0
+   },
+   "6-9": {
+    "n": 343,
+    "answered": 238,
+    "correct": 236
+   },
+   "10-14": {
+    "n": 365,
+    "answered": 364,
+    "correct": 364
+   },
+   "15-24": {
+    "n": 440,
+    "answered": 440,
+    "correct": 440
+   },
+   "25-+": {
+    "n": 1081,
+    "answered": 1080,
+    "correct": 1077
+   }
+  }
+ },
+ "trials_kept": "only frames answered wrongly (full trial lists dropped to save space)",
+ "wrongTrials": [
+  {
+   "i": 1191,
+   "ms": 1.3,
+   "nImg": 10,
+   "nTrue": 6,
+   "answered": true,
+   "axisErrDeg": 0.0274,
+   "labels": 7,
+   "ambiguous": 0,
+   "unnamed": 0,
+   "wrongLabels": 1,
+   "correct": false,
+   "log10Odds": 13
+  },
+  {
+   "i": 1763,
+   "ms": 129.3,
+   "nImg": 110,
+   "nTrue": 109,
+   "answered": true,
+   "axisErrDeg": 1.3949,
+   "labels": 10,
+   "ambiguous": 6,
+   "unnamed": 6,
+   "wrongLabels": 1,
+   "correct": false,
+   "log10Odds": 11
+  },
+  {
+   "i": 1821,
+   "ms": 9.2,
+   "nImg": 7,
+   "nTrue": 6,
+   "answered": true,
+   "axisErrDeg": 0.0568,
+   "labels": 6,
+   "ambiguous": 1,
+   "unnamed": 1,
+   "wrongLabels": 1,
+   "correct": false,
+   "log10Odds": 18.5
+  },
+  {
+   "i": 1927,
+   "ms": 419.9,
+   "nImg": 151,
+   "nTrue": 148,
+   "answered": true,
+   "axisErrDeg": 0.9347,
+   "labels": 15,
+   "ambiguous": 0,
+   "unnamed": 0,
+   "wrongLabels": 2,
+   "correct": false,
+   "log10Odds": 9.8
+  },
+  {
+   "i": 2185,
+   "ms": 116,
+   "nImg": 61,
+   "nTrue": 59,
+   "answered": true,
+   "axisErrDeg": 1.0122,
+   "labels": 12,
+   "ambiguous": 1,
+   "unnamed": 1,
+   "wrongLabels": 0,
+   "correct": false,
+   "log10Odds": 12.1
+  }
+ ],
+ "budgetMs": 950
+}
