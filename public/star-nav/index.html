@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#e8e9ed" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#18191c" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="description" content="หาตำแหน่งจากภาพดาว ความเอียงของโทรศัพท์ และเวลา ไม่ต้องใช้ GPS หรืออินเทอร์เน็ต">
+<title>Star Nav</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="bar">
+  <div class="mark" id="mark" aria-hidden="true">
+    <svg viewBox="0 0 32 32"><g class="pts">
+      <path class="pt" d="M16 3 L18.2 13.8 L16 16 L13.8 13.8 Z"/><path class="pt" d="M29 16 L18.2 18.2 L16 16 L18.2 13.8 Z"/>
+      <path class="pt" d="M16 29 L13.8 18.2 L16 16 L18.2 18.2 Z"/><path class="pt" d="M3 16 L13.8 13.8 L16 16 L13.8 18.2 Z"/></g></svg>
+  </div>
+  <div class="brand"><b>Star Nav</b><span class="state" id="state"><i></i><span data-t="stLoading">กำลังโหลดดาว</span></span></div>
+  <div class="barbtns">
+    <button class="pill" id="langBtn" data-tip="langTip"><span data-t="lang">English</span></button>
+    <button class="icon" id="themeBtn" data-icon="moon" data-tip="theme"></button>
+    <button class="icon" id="gearBtn" data-icon="gear" data-tip="settings"></button>
+  </div>
+</header>
+
+<nav class="tabstrip" role="tablist">
+  <button role="tab" aria-selected="true" data-page="find" data-t="tabFind">หาตำแหน่ง</button>
+  <button role="tab" aria-selected="false" data-page="hand" data-t="tabHand">คิดเอง</button>
+  <button role="tab" aria-selected="false" data-page="sim" data-t="tabSim">จำลอง</button>
+</nav>
+
+<main class="workspace">
+  <!-- ===================== find me ===================== -->
+  <section class="page" id="page-find">
+    <div class="seg" role="tablist" id="modeSeg">
+      <i class="thumb"></i>
+      <button data-mode="cam" aria-selected="true" data-icon="camera"><span data-t="modeCam">กล้อง</span></button>
+      <button data-mode="photo" aria-selected="false" data-icon="photo"><span data-t="modePhoto">รูปถ่าย</span></button>
+      <button data-mode="angles" aria-selected="false" data-icon="angle"><span data-t="modeAngles">มุมดาว</span></button>
+    </div>
+
+    <div class="cols">
+      <div class="stagecol">
+        <div class="stage" id="stage">
+          <video id="video" playsinline muted hidden></video>
+          <canvas id="shot" hidden></canvas>
+          <svg id="overlay" class="overlay"></svg>
+          <div class="stagemsg" id="stageMsg"></div>
+          <div class="ring" id="ring" hidden><svg viewBox="0 0 120 120"><circle class="rt" cx="60" cy="60" r="52"/><circle class="rv" id="ringV" cx="60" cy="60" r="52"/></svg><b id="ringN">3</b></div>
+        </div>
+
+        <!-- camera controls -->
+        <div class="ctlrow" id="camCtl">
+          <div class="shots" id="shotDots" aria-label="shots"></div>
+          <button class="primary big" id="startBtn" data-icon="camera" data-tip="startTip"><span data-t="start">เริ่ม</span></button>
+          <button class="primary big" id="shootBtn" data-icon="aim" data-tip="shootTip" hidden><span data-t="shoot">ถ่ายฟ้า</span></button>
+          <button class="ghost" id="resetBtn" data-icon="turn" hidden><span data-t="reset">เริ่มใหม่</span></button>
+        </div>
+
+        <!-- photo controls -->
+        <div class="photoctl" id="photoCtl" hidden>
+          <label class="primary big filebtn" data-icon="photo" data-tip="photoTip"><span data-t="choosePhoto">เลือกรูป</span><input type="file" id="fileIn" accept="image/jpeg,image/*" hidden></label>
+          <div class="form" id="photoForm" hidden>
+            <div class="note warn" id="photoNote" hidden></div>
+            <div class="fr time"><label data-t="photoTime">เวลาที่ถ่าย</label><input type="datetime-local" id="photoTime" step="1"></div>
+            <div class="fr"><label data-t="tz">เขตเวลา (ชม.)</label><input type="number" id="photoTz" value="7" step="0.5"></div>
+            <details id="tiltBox"><summary data-t="tiltManual">ใส่ความเอียงเอง</summary>
+              <div class="fr"><label data-t="pitch">ก้ม-เงย β (°)</label><input type="number" id="tiltB" step="0.01" inputmode="decimal"></div>
+              <div class="fr"><label data-t="roll">เอียงข้าง γ (°)</label><input type="number" id="tiltG" step="0.01" inputmode="decimal"></div>
+              <p class="hint" data-t="tiltTip"></p>
+            </details>
+            <button class="primary" id="solvePhotoBtn" data-icon="aim"><span data-t="solvePhoto">หาดาว</span></button>
+          </div>
+        </div>
+
+        <!-- star angles -->
+        <div class="anglesctl" id="anglesCtl" hidden>
+          <p class="hint" data-t="anglesHint"></p>
+          <div class="arows" id="aRows"></div>
+          <div class="fr time"><label data-t="when">เวลา</label><input type="datetime-local" id="aTime" step="1"><button class="ghost sm" id="aNow" data-t="now">ตอนนี้</button></div>
+          <div class="btnrow"><button class="ghost" id="aAdd" data-icon="plus"><span data-t="addStar">เพิ่มดาว</span></button>
+          <button class="primary" id="aSolve" data-icon="globe"><span data-t="workOut">คำนวณ</span></button></div>
+        </div>
+      </div>
+
+      <div class="answercol">
+        <div class="panel p-answer">
+          <div class="ptitle"><span data-t="youAre">คุณอยู่ที่</span></div>
+          <div class="answer" id="answer">
+            <div class="latlon mono" id="latlon">— , —</div>
+            <div class="sub" id="ansSub"></div>
+            <div class="note" id="ansNote" hidden></div>
+          </div>
+        </div>
+        <div class="panel p-dest">
+          <div class="ptitle"><span data-t="dest">ปลายทาง</span></div>
+          <div class="fr"><select id="destSel" class="box" data-tip="destTip"></select></div>
+          <div class="fr two"><input id="destLat" inputmode="decimal" placeholder="lat"><input id="destLon" inputmode="decimal" placeholder="lon"></div>
+          <div class="destout" id="destOut">
+            <svg class="arrow" id="destArrow" viewBox="0 0 48 48"><circle cx="24" cy="24" r="21"/><path d="M24 8l7 20-7-4-7 4z"/></svg>
+            <div><div class="big mono" id="destKm">—</div><div class="sub" id="destBrg"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== by hand ===================== -->
+  <section class="page" id="page-hand" hidden>
+    <div class="handhead">
+      <div class="seg small" id="handSeg">
+        <i class="thumb"></i>
+        <button data-m="two" aria-selected="true" data-t="handTwo">ดาวสองดวง</button>
+        <button data-m="polaris" aria-selected="false" data-t="handPolaris">ดาวเหนือ + อีกดวง</button>
+        <button data-m="dest" aria-selected="false" data-t="handDest">ระยะและทิศ</button>
+      </div>
+      <span class="tag" id="handSrc"></span>
+    </div>
+    <div id="handBody" class="handbody"></div>
+  </section>
+
+  <!-- ===================== simulator ===================== -->
+  <section class="page" id="page-sim" hidden>
+    <div class="banner" data-icon="info"><span data-t="simBanner">ทุกอย่างในหน้านี้เป็นการจำลอง</span></div>
+    <div class="cols">
+      <div class="panel p-simset">
+        <div class="ptitle"><span data-t="simTitle">ความแม่นที่คาดได้</span></div>
+        <div class="seg small" id="simSeg"><i class="thumb"></i>
+          <button data-s="stand" aria-selected="true" data-t="simStand">ขาตั้ง</button>
+          <button data-s="hand" aria-selected="false" data-t="simHand">ถือมือ</button></div>
+        <div class="sliders" id="simSliders"></div>
+        <label class="sw"><input type="checkbox" id="simGrid" checked><span data-t="simGrid">แก้ทิศแรงโน้มถ่วง</span></label>
+        <button class="primary" id="simRun" data-icon="play"><span data-t="simRun">เริ่มจำลอง</span></button>
+      </div>
+      <div class="panel p-simout">
+        <div class="ptitle"><span id="simHead" data-t="simResult">ผลจำลอง</span></div>
+        <div id="simOut"><p class="empty" data-t="simEmpty"></p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="statusbar"><span id="sbTime"></span><span id="sbEop"></span><span id="sbOff"></span></footer>
+
+<div id="dlg" class="dlgwrap" hidden><div class="dialog"></div></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<template id="settingsTpl">
+  <div class="form">
+    <div class="fr"><label data-t="pressure">ความดัน (hPa)</label><input type="number" id="sP" step="1"></div>
+    <div class="fr"><label data-t="temp">อุณหภูมิ (°C)</label><input type="number" id="sT" step="1"></div>
+    <div class="fr"><label data-t="dut1">DUT1 (วินาที)</label><input type="number" id="sD" step="0.01" data-ph="dut1Tip"></div>
+    <label class="sw"><input type="checkbox" id="sDov"><span data-t="dovOn">แก้ทิศแรงโน้มถ่วง (ไทย)</span></label>
+    <div class="dt"><span class="dot teal"></span><span data-t="sensorLog">บันทึกเซนเซอร์</span></div>
+    <p class="hint" data-t="sensorLogTip"></p>
+    <button class="ghost" id="logBtn" data-icon="download"><span data-t="logStart">เริ่มบันทึก</span></button>
+    <div class="dt"><span class="dot gold"></span><span data-t="speedTest">ทดสอบความเร็ว</span></div>
+    <p class="hint" data-t="speedTip"></p>
+    <button class="ghost" id="benchBtn" data-icon="clock"><span data-t="speedRun">เริ่มทดสอบ</span></button>
+    <pre class="hint mono" id="benchOut"></pre>
+    <div class="dt"><span class="dot violet"></span><span data-t="sources">ที่มาของข้อมูล</span></div>
+    <p class="hint small">Stars: HYG v4.1 (Hipparcos, Yale BSC, Gliese), CC BY-SA 4.0, astronexus.com. Earth rotation: IERS finals2000A. Nutation: IAU 2000B, terms from ERFA (BSD-3). Gravity: GGMplus, Hirt et al. 2013, GRL 40:4279. Star Nav code: see the repository.</p>
+  </div>
+</template>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

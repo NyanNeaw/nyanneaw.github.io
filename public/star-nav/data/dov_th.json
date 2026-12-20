@@ -1,0 +1,11 @@
+{
+ "what": "deflection of the vertical (Helmert, at the surface), 3 arcmin block means",
+ "source": "GGMplus, Hirt C., Claessens S.J., Fecher T., Kuhn M., Pail R., Rexer M. (2013) GRL 40:4279, doi:10.1002/grl.50838, freely available at ddfe.curtin.edu.au/gravitymodels/GGMplus",
+ "lat0_centre": 5.025,
+ "lon0_centre": 97.025,
+ "step_deg": 0.05,
+ "rows": 320,
+ "cols": 180,
+ "layout": "little-endian int16, [xi rows x cols][eta rows x cols], row = latitude from south, 0.1 arcsec, -32768 = no data",
+ "sign": "xi = astronomic lat - geodetic lat; eta = (astronomic lon - geodetic lon) cos(lat)"
+}
